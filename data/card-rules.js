@@ -1,6 +1,15 @@
 // Declarative per-card effects. Shared effect execution stays in index.html.
 // Load after cards.js and before the game script. See data/README.md.
 var CARD_RULES={
+  '失われた都シャマージ':{deploymentCounter:10,onFriendlyPlaced:[{type:'incrementDeploymentCounter',threshold:10,amount:3}]},
+  '熱砂の遊撃兵':{onFriendlyDestroyed:[{type:'attackForward',otherUnitDestroyed:true}]},
+  '砂漠の伏兵':{onDestroyed:[{type:'createNamedTokenCardsInHand',tokenId:'token_unit_shamaji_wraith',amount:1}]},
+  '地底に息づく抵抗':{onPlay:[{type:'createNamedTokenCardsInHand',tokenId:'token_unit_shamaji_wraith',amount:2}]},
+  '地下回廊の刺客':{onDamageDealt:[{type:'createNamedTokenCardsInHand',tokenId:'token_unit_shamaji_wraith',amount:1}]},
+  '静謐を破る足音':{onPlay:[{type:'damageUnit',target:'enemyUnit',amount:3},{type:'createNamedTokenCardsInHand',tokenId:'token_unit_shamaji_wraith',amount:1}]},
+  '太陽知らずの守衛':{onPlay:[{type:'createAdjacentNamedTokens',tokenId:'token_unit_shamaji_wraith'}]},
+  '隷属の末裔メシュルカ':{revenge:4,onPlay:[{type:'attackForward'}],onAttack:[{type:'createNamedTokenCardsInHand',tokenId:'token_unit_shamaji_wraith',amount:1}]},
+  'シャマージの怨霊':{onPlay:[{type:'attackForward'}],onDamageDealt:[{type:'destroySelf',logSelfDestruction:true}]},
   '禁書の一頁':{onPlay:[{type:'draw',amount:1}]},
   '世界書庫の研究者':{onFriendlySpell:[{type:'buffSelf',amount:1}]},
   '艦砲斉射':{onHandFriendlySpell:[{type:'increaseSpellDamage',amount:1}],onPlay:[{type:'damageUnit',target:'enemyUnit',amount:2}]},

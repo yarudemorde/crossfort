@@ -50,6 +50,7 @@
     "attacksUsedThisTurn",
     "grantedKeywords",
     "permanentPowerBonus",
+    "deploymentCount",
     "handCostReduction",
     "spellDamageBonus",
     "temporaryEffects",

@@ -370,6 +370,11 @@ body.seasonBattle{overflow-anchor:none}body.seasonBattle #gameScreen{overflow-an
 .landmarkSlot.selectedSlot{cursor:pointer;border:2px solid #eef3f1;background:#253b50;box-shadow:0 0 0 2px #a8c8e033,0 0 16px #bad6e39c;color:#fff}
 .landmarkSlot.targetable{border:2px solid #d9e9f5;box-shadow:0 0 12px #a3c6ea88;cursor:pointer}
 .landmarkSlot.fortified::after{content:"";position:absolute;inset:0;background:url("assets/fortified-lane.png") center / 100% 100% no-repeat;opacity:.9;filter:var(--fortress-filter,none);mix-blend-mode:screen;pointer-events:none;image-rendering:pixelated}
+.landmarkSlot.hasCounter{padding-bottom:12px}
+.landmarkCounter{position:absolute;bottom:0;right:2px;z-index:1;padding:0 3px;background:#15140fe8;border:1px solid #bfa662;color:#ffe5a0;font:700 9px monospace;line-height:11px}
+.shamajiAwaken{animation:shamajiAwaken .52s ease-out}
+@keyframes shamajiAwaken{30%{filter:brightness(1.8);box-shadow:0 0 15px #e9c96c}100%{filter:brightness(1)}}
+@media(prefers-reduced-motion:reduce){.shamajiAwaken{animation:none}}
 .landmarkAppearing{animation:landmarkFadeIn .45s ease-out}
 @keyframes landmarkFadeIn{from{opacity:.2;filter:brightness(2)}to{opacity:1;filter:none}}
 .landmarkCollapse{position:fixed;z-index:90;pointer-events:none;isolation:isolate;image-rendering:pixelated}
@@ -842,8 +847,8 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
   </div>
 </div>
 
-<script src="data/cards.js?v=10"></script>
-<script src="data/card-rules.js?v=8"></script>
+<script src="data/cards.js?v=11"></script>
+<script src="data/card-rules.js?v=9"></script>
 <script>
 var COLOR_CLASS={'緑':'green','白':'white','赤':'red','青':'blue','黒':'black','黄':'yellow'};
 var selectedColor='青',setupMode='cpu',setupFirstChoice='random',setupPlayerColor='青',setupEnemyColor='赤';
@@ -1428,7 +1433,7 @@ var EDITOR_EFFECTS=[
   {id:'removal',label:'除去',types:/^(damageUnit|damageAllEnemies|destroyUnit|destroyAllUnits|sendUnitToBottom|sendUnitsToBottom|destroyAndRedeployOther)$/},
   {id:'recover',label:'回収',types:/^(recoverGrave|deployFromGrave|deployDiveFromBottom|shuffleGraveSpellsIntoDeck)$/},
   {id:'buff',label:'強化',types:/^(buff|grantKeyword|setPower|setSelfPower)/},
-  {id:'token',label:'トークン',types:/^(createToken|destroyRelicForToken|destroyAllRelicsForTokens)/},
+  {id:'token',label:'トークン',types:/^(createToken|createNamedToken|createAdjacentNamedTokens|destroyRelicForToken|destroyAllRelicsForTokens)/},
   {id:'return',label:'手札へ戻す',types:/^(returnUnitToHand|returnAnyAllies)$/},
   {id:'heal',label:'回復',types:/^heal$/},
   {id:'mana',label:'資源',types:/^(gainMana|gainMaxMana|reduceHandCost)$/},
@@ -1585,7 +1590,44 @@ function cloneCard(a,color){
   var printedPower=Math.max(0,a[2]||0);
   var card={id:CARD_IDS[a[0]]||'',name:a[0],cost:a[1],type:a[3],species:CARD_SPECIES[a[0]]||'',text:a[4]||'',color:color,legendary:!!CARD_LEGENDARY[a[0]],canAttack:false};
   if(card.type==='ユニット'){card.power=printedPower;card.basePower=printedPower;}
+  if(rulesFor(card).deploymentCounter)card.deploymentCount=0;
   return card;
+}
+// Runtime work is replayed from the last stable LAN checkpoint, never serialized
+// as callbacks. An ordered queue prevents recursive automatic combat.
+var effectRuntimes=new WeakMap();
+function effectRuntime(){
+  var runtime=effectRuntimes.get(state);
+  if(!runtime){runtime={queue:[],pending:[],incarnations:new WeakMap(),draining:false,defer:0};effectRuntimes.set(state,runtime);}
+  return runtime;
+}
+function queueEffect(event){var runtime=effectRuntime();if(event.kind==='attack')event.incarnation=runtime.incarnations.get(event.card)||0;(runtime.draining?runtime.pending:runtime.queue).push(event);}
+function queueDamageDealt(source,amount,target){
+  if(!(amount>0)||!source||!source.sourceCard||source.sourceCard.type!=='ユニット'||!source.sourceSide)return;
+  queueEffect({kind:'damage',side:source.sourceSide,card:source.sourceCard,amount:amount,target:target});
+}
+async function drainEffects(){
+  var runtime=effectRuntime(),battle=state,generation=state.generation;
+  if(runtime.draining||runtime.defer)return;
+  runtime.draining=true;var wasAnimating=battle.animating;battle.animating=true;
+  try{
+    while(runtime.queue.length&&!battle.gameOver){
+      var event=runtime.queue.shift(),lane=boardFor(event.side).indexOf(event.card);runtime.pending=[];
+      if(event.kind==='attack'){
+        if(lane<0||event.incarnation!==(runtime.incarnations.get(event.card)||0)||event.card.power<=0||hasKeyword(event.card,'cannotAttack',event.side))continue;
+        await checkedBattle(resolveAttack({side:event.side,card:event.card,lane:lane,destination:lane},true),generation);
+      }else if(event.kind==='adjacent'){
+        var tokenLane=event.slots.shift();
+        if(!boardFor(event.side)[tokenLane])await checkedBattle(deployNamedToken(event.side,tokenLane,event.tokenId),generation);
+        if(event.slots.length)queueEffect(event);
+      }else await checkedBattle(triggerCard(event.card,'onDamageDealt',event.side,lane,{amount:event.amount,target:event.target}),generation);
+      // Finish effects caused by this event before the next sibling placement.
+      runtime.queue=runtime.pending.concat(runtime.queue);runtime.pending=[];
+    }
+  }finally{
+    runtime.draining=false;
+    if(state===battle)battle.animating=wasAnimating;
+  }
 }
 var battleGenerationCounter=0;
 var staleBattle=Object.freeze({staleBattle:true});
@@ -1803,6 +1845,9 @@ async function resolveUnitEnteredSlot(side,lane,unit){
 }
 async function resolveCardEnteredSlot(side,lane,card){
   if(!card||card.type!=='ユニット')return false;
+  var runtime=effectRuntime();runtime.incarnations.set(card,(runtime.incarnations.get(card)||0)+1);
+  // Count the successful placement before burning or an onPlay attack can kill it.
+  await emitBoardEvent(side,'onFriendlyPlaced',{placed:card,placedLane:lane});
   return resolveUnitEnteredSlot(side,lane,card);
 }
 function isDefenseBroken(side,lane){return lane>=0&&lane<5&&defenseFor(side)[lane]===2;}
@@ -1868,6 +1913,7 @@ function formatCardText(text){
 }
 function cardEffectText(card){
   var text=card.text||'',rules=rulesFor(card),handActions=[];
+  if(rules.deploymentCounter)text+='\n現在のカウント：'+(card.deploymentCount||0)+'/'+rules.deploymentCounter;
   Object.keys(rules).forEach(function(event){
     if(/^onHand/.test(event)&&Array.isArray(rules[event]))handActions=handActions.concat(rules[event]);
   });
@@ -2084,7 +2130,9 @@ function renderLandmarks(side,rootId){
     var selectable=side===acting&&isHumanSide(acting)&&!state.animating&&!state.gameOver&&activeCard&&activeCard.type==='ランドマーク'&&!card;
     var selected=selectable&&state.selectedSlot===index;
     var slot=document.createElement('div');slot.className='landmarkSlot'+(card?' occupied fortified '+(COLOR_CLASS[card.color]||''):'')+(targetable?' targetable':'')+(selectable?' selectable':'')+(selected?' selectedSlot':'');
-    if(card){slot.textContent=card.name;slot.title=card.name+'：'+card.text;attachCardHold(slot,card,targetable?function(){resolveTarget(side,index);}:function(){showCardDetail(card);});}
+    if(card){slot.textContent=card.name;slot.title=card.name+'：'+cardEffectText(card);
+      if(rulesFor(card).deploymentCounter){slot.classList.add('hasCounter');var badge=document.createElement('span');badge.className='landmarkCounter';badge.textContent=(card.deploymentCount||0)+'/'+rulesFor(card).deploymentCounter;badge.setAttribute('aria-label','カウント '+badge.textContent);slot.appendChild(badge);}
+      attachCardHold(slot,card,targetable?function(){resolveTarget(side,index);}:function(){showCardDetail(card);});}
     else{slot.textContent=String(index+1);if(targetable)slot.onclick=function(){resolveTarget(side,index);};else if(selectable)slot.onclick=function(){selectLandmarkSlot(index);};}
     root.appendChild(slot);
   })(i);
@@ -2467,6 +2515,24 @@ async function triggerCard(card,event,side,slot,context){
 function makeToken(power,color){
   return {name:'パワー'+power+'トークン',cost:0,power:power,basePower:power,type:'ユニット',species:'',text:'トークン',color:color,canAttack:false,isToken:true};
 }
+function makeNamedToken(id){
+  var definition=NAMED_TOKENS[id];if(!definition)throw Error('Unknown token: '+id);
+  var card=cloneCard(definition.row,definition.color);card.id=id;card.species=definition.species;card.isToken=true;
+  return card;
+}
+function showHandPowerGain(side,landmarkLane){
+  pulseClass(landmarkCard(side,landmarkLane),'shamajiAwaken',520);
+  handFor(side).forEach(function(card){if(card.type==='ユニット')pulseClass(handView.nodes.get(card),'shamajiAwaken',520);});
+}
+async function deployNamedToken(side,lane,id){
+  var card=makeNamedToken(id),generation=state.generation;
+  if(!canPlaceCard(side,card,lane))return null;
+  boardFor(side)[lane]=card;initializePlacedAttacks(card,side);render();animateSummon(side,lane);
+  await checkedBattle(wait(180),generation);
+  await checkedBattle(resolveCardEnteredSlot(side,lane,card),generation);
+  await checkedBattle(triggerCard(card,'onPlay',side,lane,{}),generation);
+  return card;
+}
 function zoneCandidates(cards,action){
   return cards.filter(function(c){
     return (!action.unitOnly || c.type==='ユニット') && (!action.landmarkOnly || c.type==='ランドマーク') && c.type!=='スペル' && c.cost<=(action.maxCost==null?99:action.maxCost) && (!action.tag || (rulesFor(c).tags||[]).indexOf(action.tag)>=0);
@@ -2519,6 +2585,36 @@ async function executeActions(actions,side,sourceSlot,sourceCard,context){
     if(a.spellOrdinal!=null&&context.spellOrdinal!==a.spellOrdinal)continue;
     if(a.requiresReturned && !context.returned) continue;
     if(a.otherUnitDestroyed&&(!context.destroyed||context.destroyed.type!=='ユニット'||context.destroyed===sourceCard))continue;
+    if(a.type==='attackForward'){
+      if(own.indexOf(sourceCard)>=0)queueEffect({kind:'attack',side:side,card:sourceCard});
+      await checkedBattle(drainEffects(),battleGeneration);continue;
+    }
+    if(a.type==='incrementDeploymentCounter'&&landmarkFor(side)[sourceSlot]===sourceCard){
+      sourceCard.deploymentCount=(sourceCard.deploymentCount||0)+1;
+      logMsg(sourceCard.name+'：カウント'+sourceCard.deploymentCount+'/'+a.threshold);
+      if(sourceCard.deploymentCount>=a.threshold){
+        sourceCard.deploymentCount=0;
+        handFor(side).forEach(function(card){if(card.type==='ユニット'){card.power+=a.amount;card.permanentPowerBonus=(card.permanentPowerBonus||0)+a.amount;}});
+        logMsg(sourceCard.name+'：手札のユニットを+'+a.amount);render();
+        showHandPowerGain(side,sourceSlot);
+        await checkedBattle(wait(240),battleGeneration);
+      }
+      render();continue;
+    }
+    if(a.type==='createNamedTokenCardsInHand'){
+      var namedCount=0;
+      while(namedCount<(a.amount||1)&&handFor(side).length<8){handFor(side).push(makeNamedToken(a.tokenId));namedCount++;}
+      if(namedCount)logMsg(NAMED_TOKENS[a.tokenId].name+'を手札に'+namedCount+'枚加えた');
+      render();continue;
+    }
+    if(a.type==='createAdjacentNamedTokens'){
+      if(own[sourceSlot]===sourceCard){
+        var adjacent=[sourceSlot-1,sourceSlot+1].filter(function(lane){return lane>=0&&lane<own.length&&!own[lane];});
+        if(adjacent.length)queueEffect({kind:'adjacent',side:side,card:sourceCard,tokenId:a.tokenId,slots:adjacent});
+        await checkedBattle(drainEffects(),battleGeneration);
+      }
+      continue;
+    }
     if(a.type==='destroyAndRedeployOther'){
       var redeployTarget=await checkedBattle(chooseTarget(side,side,'破壊して別スロットへ再配置するユニットを選択',function(c,index){return redeployTargetValid(side,sourceCard,c,index);},{action:a,sourceCard:sourceCard,sourceSlot:sourceSlot}),battleGeneration);
       if(redeployTarget){
@@ -2585,6 +2681,7 @@ async function executeActions(actions,side,sourceSlot,sourceCard,context){
     else if(a.type==='damageSelf' && own[sourceSlot]===sourceCard) await checkedBattle(damage(own,sourceSlot,a.amount,side,false), battleGeneration);
     else if(a.type==='mill'){for(j=0;j<a.amount;j++) if((side==='player'?state.playerDeck:state.enemyDeck).length) graveFor(side).push((side==='player'?state.playerDeck:state.enemyDeck).shift());}
     else if(a.type==='destroySelf' && placementBoard(side,sourceCard)[sourceSlot]===sourceCard){
+      if(a.logSelfDestruction)logMsg(sourceCard.name+'が自身の効果で破壊された');
       if(sourceCard.type==='ランドマーク')await checkedBattle(destroyLandmark(side,sourceSlot), battleGeneration);
       else await checkedBattle(destroy(side,sourceSlot), battleGeneration);
     }
@@ -2871,12 +2968,19 @@ function showDestroy(side,index){
   document.body.appendChild(ghost); setTimeout(function(){ghost.remove();},580);
 }
 async function changeLife(side,amount,source){
+  var runtime=effectRuntime();runtime.defer++;
+  var actual;
+  try{actual=await changeLifeNow(side,amount,source);}finally{runtime.defer--;}
+  await drainEffects();return actual;
+}
+async function changeLifeNow(side,amount,source){
   const battleGeneration = state && state.generation;
   var combat=amount<0&&source&&source.sourceType==='combat'&&Number.isInteger(source.laneIndex)&&source.laneIndex>=0&&source.laneIndex<5;
   var rawCombatDamage=combat?-amount:0,defense=combat?defenseFor(side):null,stage=combat?defense[source.laneIndex]:0;
   if(combat)amount=-combatLifeDamage(side,-amount,source.laneIndex);
   var key=side==='player'?'playerLife':'enemyLife',oldLife=state[key]; state[key]+=amount;
   var actualDamage=Math.max(0,oldLife-state[key]);
+  queueDamageDealt(source,actualDamage,{side:side,zone:'life'});
   if(activeBattleStats()){
     if(side==='player')state.battleStats.lifeDamageTaken+=actualDamage;
     else if(isPlayerUnitSource(source))state.battleStats.unitDamage+=Math.min(Math.max(0,oldLife),actualDamage);
@@ -2945,21 +3049,31 @@ async function useRevengeCard(side,card){
   checkGame();render();
 }
 async function damage(board,index,amount,side,lethal,context){
-  const battleGeneration = state && state.generation;
-  var u=board[index]; if(!u) return;
+  const battleGeneration=state&&state.generation;
+  var u=board[index];if(!u)return 0;
   if(context&&context.sourceType==='combat'&&rulesFor(u).combatDamageImmune)return 0;
-  var dmg=amount;
-  dmg=Math.max(0,dmg-(rulesFor(u).damageReduction||0));
-  if(dmg>0){floatAt(boardCard(side,index),'-'+dmg,'damage');pulseClass(boardCard(side,index),'hit',380);}
-  if(side==='enemy'&&activeBattleStats()&&isPlayerUnitSource(context))state.battleStats.unitDamage+=Math.min(Math.max(0,u.power),lethal&&dmg>0?Math.max(0,u.power):Math.max(0,dmg));
-  if(lethal && dmg>0) u.power=0;
-  else u.power-=dmg;
-  if(u.power<=0) await checkedBattle(destroy(side,index), battleGeneration);
+  var dmg=Math.max(0,amount-(rulesFor(u).damageReduction||0)),runtime=effectRuntime();runtime.defer++;
+  try{
+    if(dmg>0){floatAt(boardCard(side,index),'-'+dmg,'damage');pulseClass(boardCard(side,index),'hit',380);}
+    if(side==='enemy'&&activeBattleStats()&&isPlayerUnitSource(context))state.battleStats.unitDamage+=Math.min(Math.max(0,u.power),lethal&&dmg>0?Math.max(0,u.power):dmg);
+    if(lethal&&dmg>0)u.power=0;else u.power-=dmg;
+    queueDamageDealt(context,dmg,{side:side,card:u});
+    if(u.power<=0&&!(context&&context.deferDestruction))await checkedBattle(destroy(side,index,u),battleGeneration);
+  }finally{runtime.defer--;}
+  await checkedBattle(drainEffects(),battleGeneration);
+  return dmg;
 }
-async function destroy(side,index){
+async function destroy(side,index,expected){
+  if(expected&&boardFor(side)[index]!==expected)return;
+  var runtime=effectRuntime();runtime.defer++;
+  try{await destroyUnitNow(side,index);}finally{runtime.defer--;}
+  await drainEffects();
+}
+async function destroyUnitNow(side,index){
   const battleGeneration = state && state.generation;
   var board=boardFor(side), grave=graveFor(side), destroyed=board[index];
   if(!destroyed) return;
+  var runtime=effectRuntime();runtime.incarnations.set(destroyed,(runtime.incarnations.get(destroyed)||0)+1);
   recordSeasonDestruction(side,destroyed,'unit');
   showDestroy(side,index);
   board[index]=null;if(!destroyed.isToken){resetCardAfterGrave(destroyed);grave.push(destroyed);}
@@ -2970,6 +3084,11 @@ async function destroy(side,index){
   await checkedBattle(triggerCard(destroyed,'onDestroyed',side,index,{destroyed:destroyed,destroyedSide:side,destroyedLane:index}), battleGeneration);
 }
 async function destroyLandmark(side,index){
+  var runtime=effectRuntime();runtime.defer++;
+  try{await destroyLandmarkNow(side,index);}finally{runtime.defer--;}
+  await drainEffects();
+}
+async function destroyLandmarkNow(side,index){
   const battleGeneration = state && state.generation;
   var landmarks=landmarkFor(side),destroyed=landmarks[index];if(!destroyed)return;
   recordSeasonDestruction(side,destroyed,'landmark');
@@ -2988,37 +3107,57 @@ function chooseRelicSlot(side,sourceCard,prompt){
   showSelectionBanner(sourceCard,prompt);
   return new Promise(function(resolve){state.targetRequest={zone:'landmark',targetSide:side,candidates:candidates,prompt:prompt,resolve:function(target){resolve(target?target.index:null);}};render();});
 }
-async function attack(side,i){
-  const battleGeneration = state && state.generation;
-  if(activeSide()!==side || !isHumanSide(side) || state.gameOver || state.animating) return;
-  var own=boardFor(side),enemySide=otherSide(side),enemy=boardFor(enemySide),a=own[i];
-  if(!a) return;
-  if(a.type==='ランドマーク' || hasKeyword(a,'cannotAttack',side)){logMsg('このカードは攻撃できません');return;}
-  if(!remainingAttacks(a)){logMsg('このユニットは次のターンから攻撃できます');return;}
-  state.animating=true; $('playBtn').disabled=true; $('endBtn').disabled=true;
-  i=await checkedBattle(prepareAttackLane(side,i,a), battleGeneration);
-  animateCard(side,i); await checkedBattle(wait(310), battleGeneration);
-  await checkedBattle(emitFriendlyAction(side,'onFriendlyAttack',{attacker:a}), battleGeneration);
-  await checkedBattle(triggerCard(a,'onAttack',side,i,{}), battleGeneration);
-  var target=hasKeyword(a,'unblockable',side)?-1:defenderIndex(enemySide,i);
-  if(target>=0){
-    var t=enemy[target];
-    var aPower=a.power*damageMultiplierFor(side), tBasePower=t.power, tPower=tBasePower*damageMultiplierFor(enemySide);
-    var lethalA=hasKeyword(a,'lethal',side),lethalT=hasKeyword(t,'lethal',enemySide);
-    await checkedBattle(damage(enemy,target,aPower,enemySide,lethalA,{sourceType:'combat',sourceSide:side,sourceCard:a}), battleGeneration);
-    if(own[i]) await checkedBattle(damage(own,i,tPower,side,lethalT,{sourceType:'combat',sourceSide:enemySide,sourceCard:t}), battleGeneration);
-    var pierceDealt=null;
-    if(hasKeyword(a,'pierce',side) && aPower>tBasePower){pierceDealt=await checkedBattle(changeLife(enemySide,-(aPower-tBasePower),{sourceType:'combat',laneIndex:i,sourceCardId:a.id,sourceSide:side,sourceCard:a}), battleGeneration);}
-    if(enemy[target]) await checkedBattle(triggerCard(enemy[target],'onDefended',enemySide,target,{attacker:a}), battleGeneration);
-    logMsg(a.name+' → '+t.name+(pierceDealt===0?' ／ 城壁が貫通攻撃を防いだ':''));
-  }else{
-    var directPower=a.power*damageMultiplierFor(side);
-    var dealt=await checkedBattle(changeLife(enemySide,-directPower,{sourceType:'combat',laneIndex:i,sourceCardId:a.id,sourceSide:side,sourceCard:a}), battleGeneration);
-    logMsg(dealt===0?a.name+'の攻撃を城壁が防いだ':a.name+' → 相手LIFE '+dealt+'ダメージ');
+// Shared combat for UI, CPU and queued effect attacks. No UI entry point is
+// called recursively; source and target identity are retained across reactions.
+async function resolveAttack(action,effectAttack){
+  const battleGeneration=state.generation;
+  var side=action.side,own=boardFor(side),enemySide=otherSide(side),enemy=boardFor(enemySide),attacker=action.card,lane=action.lane;
+  if(own[lane]!==attacker||attacker.type!=='ユニット'||hasKeyword(attacker,'cannotAttack',side)||(!effectAttack&&!remainingAttacks(attacker)))return false;
+  var destination=action.destination==null?lane:action.destination;
+  if(destination!==lane){
+    if(effectAttack||!rulesFor(attacker).moveOnAttack||attackMoveCandidates(side,lane).indexOf(destination)<0)return false;
+    own[lane]=null;own[destination]=attacker;lane=destination;render();pulseClass(boardCard(side,lane),'repositioning',380);
+    logMsg(attacker.name+'がスロット'+(lane+1)+'へ移動');await checkedBattle(wait(300),battleGeneration);
   }
-  if(own[i]===a)consumeAttack(a);
-  state.animating=false;
-  checkGame(); render();
+  var runtime=effectRuntime();runtime.defer++;
+  try{
+    animateCard(side,lane);logMsg(attacker.name+(effectAttack?'が効果によって攻撃':'が攻撃'));await checkedBattle(wait(310),battleGeneration);
+    await checkedBattle(emitFriendlyAction(side,'onFriendlyAttack',{attacker:attacker}),battleGeneration);
+    await checkedBattle(triggerCard(attacker,'onAttack',side,lane,{}),battleGeneration);
+    if(own[lane]!==attacker||attacker.power<=0)return false;
+    var targetIndex=hasKeyword(attacker,'unblockable',side)?-1:defenderIndex(enemySide,lane);
+    var attackPower=attacker.power*damageMultiplierFor(side);
+    if(targetIndex>=0&&enemy[targetIndex]){
+      var target=enemy[targetIndex],targetBasePower=target.power,targetPower=targetBasePower*damageMultiplierFor(enemySide);
+      var attackerLethal=hasKeyword(attacker,'lethal',side),targetLethal=hasKeyword(target,'lethal',enemySide),pierce=hasKeyword(attacker,'pierce',side);
+      // Commit both sides of this exchange before destruction listeners can
+      // replace a slot, reset a grave card, or initiate another attack.
+      await checkedBattle(damage(enemy,targetIndex,attackPower,enemySide,attackerLethal,{sourceType:'combat',sourceSide:side,sourceCard:attacker,deferDestruction:true}),battleGeneration);
+      if(own[lane]===attacker)await checkedBattle(damage(own,lane,targetPower,side,targetLethal,{sourceType:'combat',sourceSide:enemySide,sourceCard:target,deferDestruction:true}),battleGeneration);
+      var targetDied=target.power<=0,attackerDied=attacker.power<=0;
+      if(enemy[targetIndex]===target&&targetDied)await checkedBattle(destroy(enemySide,targetIndex,target),battleGeneration);
+      if(own[lane]===attacker&&attackerDied)await checkedBattle(destroy(side,lane,attacker),battleGeneration);
+      if(pierce&&attackPower>targetBasePower)await checkedBattle(changeLife(enemySide,-(attackPower-targetBasePower),{sourceType:'combat',laneIndex:lane,sourceSide:side,sourceCard:attacker}),battleGeneration);
+      if(enemy[targetIndex]===target)await checkedBattle(triggerCard(target,'onDefended',enemySide,targetIndex,{attacker:attacker}),battleGeneration);
+      logMsg(attacker.name+' → '+target.name);
+    }else{
+      var dealt=await checkedBattle(changeLife(enemySide,-attackPower,{sourceType:'combat',laneIndex:lane,sourceSide:side,sourceCard:attacker}),battleGeneration);
+      logMsg(dealt===0?attacker.name+'の攻撃を城壁が防いだ':attacker.name+' → 相手LIFE '+dealt+'ダメージ');
+    }
+    if(!effectAttack&&own[lane]===attacker)consumeAttack(attacker);
+  }finally{runtime.defer--;}
+  await checkedBattle(drainEffects(),battleGeneration);render();return true;
+}
+async function attack(side,i){
+  const battleGeneration=state&&state.generation;
+  if(activeSide()!==side||!isHumanSide(side)||state.gameOver||state.animating)return;
+  var card=boardFor(side)[i];if(!card)return;
+  if(card.type!=='ユニット'||hasKeyword(card,'cannotAttack',side)){logMsg('このカードは攻撃できません');return;}
+  if(!remainingAttacks(card)){logMsg('このユニットは次のターンから攻撃できます');return;}
+  state.animating=true;$('playBtn').disabled=true;$('endBtn').disabled=true;
+  var destination=await checkedBattle(prepareAttackLane(side,i,card),battleGeneration);
+  await checkedBattle(resolveAttack({side:side,lane:destination,destination:destination,card:card},false),battleGeneration);
+  state.animating=false;checkGame();render();
 }
 async function processTurnEvent(side,event){
   const battleGeneration = state && state.generation;
@@ -3125,6 +3264,89 @@ var AI_WEIGHTS={
   lookAhead:.12
 };
 
+function aiSelfDestructsAfterDamage(card){return (rulesFor(card).onDamageDealt||[]).some(function(a){return a.type==='destroySelf';});}
+function aiHasEntryAttack(card){return (rulesFor(card).onPlay||[]).some(function(a){return a.type==='attackForward';});}
+function aiHasAdjacentTokens(card){return (rulesFor(card).onPlay||[]).some(function(a){return a.type==='createAdjacentNamedTokens';});}
+// A synchronous estimate on copied combat state. It handles the yellow chain's
+// actual guards, walls, reduction, counterattack, self-destruction and skirmishers;
+// optional choices and unrelated card effects remain heuristic CPU estimates.
+function aiYellowProjection(card,lane,side,attackOnly){
+  var original=state,enemySide=otherSide(side),sim=Object.assign({},state),score=0,placements=0,generated=0,steps=0;
+  ['player','enemy'].forEach(function(s){sim[s+'Board']=boardFor(s).map(function(c){return c?JSON.parse(JSON.stringify(c)):null;});sim[s+'Landmarks']=landmarkFor(s).map(function(c){return c?JSON.parse(JSON.stringify(c)):null;});sim[s+'Defense']=defenseFor(s).slice();});
+  var initialEnemyLife=aiLifeFor(enemySide),initialOwnLife=aiLifeFor(side),queue=[],source=JSON.parse(JSON.stringify(card));
+  function gain(s,n){generated+=(s===side?1:-1)*n;}
+  function remove(s,i){
+    var board=boardFor(s),dead=board[i];if(!dead)return;
+    board[i]=null;score+=(s===side?-1:1)*(aiCardPower(dead)*1.2+1);
+    board.forEach(function(c,j){if(!c)return;(rulesFor(c).onFriendlyDestroyed||[]).forEach(function(a){if(a.type==='attackForward'&&dead.type==='ユニット')queue.push({kind:'attack',side:s,card:c});else if(a.type==='buffSelf')c.power+=a.amount;});});
+    (rulesFor(dead).onDestroyed||[]).forEach(function(a){if(a.type==='createNamedTokenCardsInHand')gain(s,a.amount||1);});
+  }
+  function dealt(s,c,amount){
+    if(!(amount>0))return;
+    (rulesFor(c).onDamageDealt||[]).forEach(function(a){if(a.type==='createNamedTokenCardsInHand')gain(s,a.amount||1);});
+    if(aiSelfDestructsAfterDamage(c)){var i=boardFor(s).indexOf(c);if(i>=0)remove(s,i);}
+  }
+  function life(s,raw,l){
+    if(raw<=0)return 0;
+    var value=combatLifeDamage(s,raw,l),stage=defenseFor(s)[l];defenseFor(s)[l]=Math.min(2,stage+1);
+    sim[s==='player'?'playerLife':'enemyLife']-=value;
+    if(s===enemySide)score+=stage===0?AI_WEIGHTS.defenseCrackValue:stage===1?AI_WEIGHTS.defenseBreakValue:0;
+    if(value>0)landmarkFor(s)[l]=null;
+    return value;
+  }
+  function place(c,l){
+    var board=boardFor(side);if(board[l])return;
+    board[l]=c;placements++;
+    if(hasLaneStatus(side,l,'burning')){c.power--;if(c.power<=0){remove(side,l);return;}}
+    if(aiHasEntryAttack(c))queue.push({kind:'attack',side:side,card:c});
+  }
+  state=sim;
+  try{
+    if(attackOnly){source=boardFor(side)[lane];queue.push({kind:'attack',side:side,card:source});}
+    else{
+      place(source,lane);
+      if(aiHasAdjacentTokens(card)&&boardFor(side)[lane]===source){
+        [lane-1,lane+1].filter(function(l){return l>=0&&l<5&&!boardFor(side)[l];}).forEach(function(l){queue.push({kind:'place',lane:l});});
+      }
+    }
+    while(queue.length&&steps++<80){
+      var event=queue.shift();
+      if(event.kind==='place'){
+        // Finish this token and its descendant attacks before the next token.
+        var siblings=queue;queue=[];place(makeNamedToken('token_unit_shamaji_wraith'),event.lane);queue=queue.concat(siblings);continue;
+      }
+      var s=event.side,c=event.card,board=boardFor(s),l=board.indexOf(c),foe=otherSide(s);
+      if(l<0||c.power<=0||hasKeyword(c,'cannotAttack',s))continue;
+      var siblings=queue;queue=[];
+      (rulesFor(c).onAttack||[]).forEach(function(a){if(a.type==='createNamedTokenCardsInHand')gain(s,a.amount||1);});
+      var target=hasKeyword(c,'unblockable',s)?-1:defenderIndex(foe,l),power=c.power*damageMultiplierFor(s);
+      if(target<0){dealt(s,c,life(foe,power,l));}
+      else{
+        var t=boardFor(foe)[target],tp=t.power,ap=c.power,back=tp*damageMultiplierFor(foe),pierce=hasKeyword(c,'pierce',s);
+        var hit=rulesFor(t).combatDamageImmune?0:Math.max(0,power-(rulesFor(t).damageReduction||0));
+        var counter=rulesFor(c).combatDamageImmune?0:Math.max(0,back-(rulesFor(c).damageReduction||0));
+        t.power=hit>0&&hasKeyword(c,'lethal',s)?0:tp-hit;c.power=counter>0&&hasKeyword(t,'lethal',foe)?0:ap-counter;
+        var targetDied=t.power<=0,sourceDied=c.power<=0;
+        if(targetDied)remove(foe,target);if(sourceDied)remove(s,l);
+        dealt(s,c,hit);dealt(foe,t,counter);
+        if(pierce&&power>tp)dealt(s,c,life(foe,power-tp,l));
+      }
+      queue=queue.concat(siblings);
+    }
+    var lifeDamage=initialEnemyLife-aiLifeFor(enemySide),lifeLoss=initialOwnLife-aiLifeFor(side);
+    var retained=boardFor(side).indexOf(source)>=0;
+    return {score:score+lifeDamage*AI_WEIGHTS.directDamage-lifeLoss*AI_WEIGHTS.life+Math.min(Math.max(0,8-handFor(side).length+1),Math.max(0,generated))*1.6,lifeDamage:lifeDamage,followUpDamage:aiProjectedCombatDamage(side,false),retained:retained,placements:placements};
+  }finally{state=original;}
+}
+function aiDeploymentCounterValue(side,count,played){
+  var units=handFor(side).filter(function(c){return c!==played&&c.type==='ユニット';}).length;
+  return landmarkFor(side).reduce(function(total,c){
+    if(!c||!rulesFor(c).deploymentCounter)return total;
+    var current=c.deploymentCount||0,goal=rulesFor(c).deploymentCounter;
+    return total+count*.45+(current+count>=goal?units*3*1.35:units*count/Math.max(1,goal-current)*.8);
+  },0);
+}
+
 function aiLifeFor(side){return side==='player'?state.playerLife:state.enemyLife;}
 function aiCardPower(card){return card&&card.type!=='スペル'?Math.max(0,Number(card.power)||0):0;}
 function aiBoardPower(side){
@@ -3141,6 +3363,7 @@ function aiLandmarkValue(card,side){
   var rules=rulesFor(card),value=1.4+(rules.onTurnStart||[]).length*1.8+(rules.auras||[]).length*2.2;
   if((rules.tags||[]).indexOf('relic')>=0)value+=2.2;
   if(card.name==='危険海域'||card.name==='クロスフォート城')value+=1.8;
+  if(rules.deploymentCounter)value+=2+(card.deploymentCount||0)*.5+handFor(side).filter(function(c){return c.type==='ユニット';}).length*.7;
   return value;
 }
 function evaluateBoard(side){
@@ -3176,6 +3399,12 @@ function evaluateCard(card,side){
   if((rules.onFriendlyDestroyed||[]).some(function(a){return a.type==='buffDeckUnitsPermanently';}))score+=deckFor(side).filter(function(c){return c.type==='ユニット'&&!c.isToken;}).length*.35*(1+Math.min(3,boardFor(side).filter(function(c){return c&&c!==card&&c.type==='ユニット';}).length)*.3);
   if(rules.damageMultiplier)score+=3;
   if((rules.onFriendlySpell||[]).length)score+=1.5;
+  if(rules.deploymentCounter)score+=aiLandmarkValue(card,side)*.8;
+  if((rules.onDamageDealt||[]).some(function(a){return a.type==='createNamedTokenCardsInHand';}))score+=2;
+  if((rules.onDestroyed||[]).some(function(a){return a.type==='createNamedTokenCardsInHand';}))score+=1.5;
+  if((rules.onFriendlyDestroyed||[]).some(function(a){return a.type==='attackForward';}))score+=1+aiUnitCount(side)*.55;
+  if(aiSelfDestructsAfterDamage(card))score-=power*.65;
+
   return score;
 }
 function aiEnemyUnits(side,action,sourceLane){
@@ -3266,6 +3495,9 @@ function aiEffectScore(action,side,sourceCard,sourceLane){
   if(action.type==='buffAll')return amount*aiUnitCount(side)*1.25;
   if(action.type==='damageSelf')return -amount*1.4;
   if(action.type==='destroySelf')return -Math.max(1,aiCardPower(sourceCard));
+  if(action.type==='attackForward'||action.type==='createAdjacentNamedTokens')return 0; // evaluated together by aiYellowProjection
+  if(action.type==='createNamedTokenCardsInHand')return Math.min(amount||1,Math.max(0,8-handFor(side).length+(handFor(side).indexOf(sourceCard)>=0?1:0)))*2;
+  if(action.type==='incrementDeploymentCounter')return aiDeploymentCounterValue(side,1,sourceCard);
   if(action.type==='createTokens')return Math.min(slots,action.fillAll?slots:(amount||1))*(Number(action.power)||1)*1.65;
   if(action.type==='createTokenCardsInHand'){
     var generatedSpace=Math.max(0,8-handFor(side).length+(handFor(side).indexOf(sourceCard)>=0?1:0));
@@ -3427,6 +3659,7 @@ function aiDefensivePlacementScore(card,lane,side){
   if(!card||card.type!=='ユニット')return {score:0,before:0,after:0,prevented:0,preventsLethal:false};
   var own=boardFor(side);
   if(lane<0||lane>=own.length||own[lane])return {score:0,before:0,after:0,prevented:0,preventsLethal:false};
+  if(aiSelfDestructsAfterDamage(card)&&aiHasEntryAttack(card)&&!aiYellowProjection(card,lane,side,false).retained)return {score:0,before:0,after:0,prevented:0,preventsLethal:false};
   var before=aiExpectedIncomingLifeDamage(side),beforePressure=aiIncomingWallPressure(side),after=before,afterPressure=beforePressure;
   own[lane]=card;
   try{after=aiExpectedIncomingLifeDamage(side);afterPressure=aiIncomingWallPressure(side);}
@@ -3538,6 +3771,8 @@ function aiComboOrderScore(card,handIndex,lane,side,remainingMana){
   if(card.type==='ユニット'&&card.name!=='起源の龍モルディヤルデ'&&aiUnitCount(side)===3&&hand.some(function(candidate,index){return index!==handIndex&&candidate.name==='起源の龍モルディヤルデ';})&&empty>=2){
     score+=AI_WEIGHTS.comboOrder*2.1;
   }
+  if(rulesFor(card).deploymentCounter)score+=hand.filter(function(c){return c!==card&&c.type==='ユニット'&&effectiveCost(c,side)<=remainingMana;}).length*2.5;
+  else if(card.type==='ユニット'&&hand.some(function(c){return rulesFor(c).deploymentCounter&&effectiveCost(c,side)<=manaFor(side);}))score-=1.6;
   var actions=aiPlayActions(card,'normal',side,lane);
   if(actions.some(function(action){return action.type==='mill';})&&hand.some(function(candidate,index){return index!==handIndex&&candidate.name==='港印卿コルドロッホ';}))score+=AI_WEIGHTS.comboOrder*.6;
   if(card.type==='ランドマーク'&&(rulesFor(card).tags||[]).indexOf('relic')>=0&&hand.some(function(candidate,index){return index!==handIndex&&(candidate.name==='黄金文明の再興'||(rulesFor(candidate).conditionalOnPlay||[]).length);}))score+=AI_WEIGHTS.comboOrder*.7;
@@ -3555,6 +3790,7 @@ function aiPlayLethalDamage(card,lane,side,mode){
     try{projected=aiProjectedCombatDamage(side,false);}
     finally{boardFor(side)[lane]=null;card.canAttack=oldReady;}
   }
+  if(lane>=0&&(aiHasEntryAttack(card)||aiHasAdjacentTokens(card))){var immediate=aiYellowProjection(card,lane,side,false);return immediate.lifeDamage+immediate.followUpDamage+effectDamage;}
   return projected+effectDamage;
 }
 function evaluatePlayAction(card,handIndex,lane,side,mode,cost){
@@ -3568,6 +3804,11 @@ function evaluatePlayAction(card,handIndex,lane,side,mode,cost){
     handFor(side).forEach(function(listener){if(listener!==card)score+=aiActionsScore(rulesFor(listener).onHandFriendlySpell||[],side,listener,-1);});
   }
   if(lane>=0)score+=evaluateLaneForCard(card,lane,side);
+  if(card.type==='ユニット'){
+    var placementCount=1;
+    if(lane>=0&&(aiHasEntryAttack(card)||aiHasAdjacentTokens(card))){var yellow=aiYellowProjection(card,lane,side,false);score+=yellow.score;placementCount=yellow.placements;}
+    score+=aiDeploymentCounterValue(side,placementCount,card);
+  }
   score+=cost*AI_WEIGHTS.manaSpend;
   var remaining=Math.max(0,manaFor(side)-cost);
   score+=Math.min(3,aiOtherAffordableCount(side,handIndex,remaining))*AI_WEIGHTS.followUp;
@@ -3653,6 +3894,15 @@ function evaluateAttackAction(attacker,lane,side,destination){
     }
     if(attackerDies)score+=aiBestReplacementValue(side)*AI_WEIGHTS.postAttackDeploy;
   }
+  if(aiSelfDestructsAfterDamage(attacker)){
+    var deals=direct?combatLifeDamage(enemySide,attackPower,destination)>0:!!(target&&!rulesFor(target).combatDamageImmune&&attackPower>(rulesFor(target).damageReduction||0));
+    if(deals&&!attackerDies){attackerDies=true;score-=Math.max(1,evaluateCard(attacker,side))*.8;}
+  }
+  if(attackerDies){
+    own.forEach(function(c,index){if(c&&c!==attacker&&(rulesFor(c).onFriendlyDestroyed||[]).some(function(a){return a.type==='attackForward';}))score+=aiWallAttackValue(enemySide,index,aiRawCombatDamage(c,index,side,index),combatLifeDamage(enemySide,aiRawCombatDamage(c,index,side,index),index));});
+    if(destination===lane&&(aiSelfDestructsAfterDamage(attacker)||own.some(function(c){return c&&(rulesFor(c).onFriendlyDestroyed||[]).some(function(a){return a.type==='attackForward';});})))lethal=lethal||aiYellowProjection(attacker,lane,side,true).lifeDamage>=aiLifeFor(enemySide);
+  }
+  if(lethal)score+=AI_WEIGHTS.lethal;
   if(!lethal)score+=aiAttackPressure(side);
   return {kind:'attack',card:attacker,lane:lane,destination:destination,targetIndex:targetIndex,target:target,side:side,score:score,lethal:lethal,direct:direct,killsTarget:killsTarget,attackerDies:attackerDies};
 }
@@ -3738,31 +3988,10 @@ async function executePlayAction(action){
   render();await checkedBattle(wait(420), battleGeneration);return true;
 }
 async function executeAttackAction(action){
-  const battleGeneration = state && state.generation;
-  var side=action.side,own=boardFor(side),enemySide=otherSide(side),enemy=boardFor(enemySide),attacker=own[action.lane];
-  if(attacker!==action.card||!remainingAttacks(attacker)||hasKeyword(attacker,'cannotAttack',side))return false;
-  var lane=action.lane,destination=action.destination;
-  if(destination!==lane){
-    if(!rulesFor(attacker).moveOnAttack||own[destination])return false;
-    own[lane]=null;own[destination]=attacker;lane=destination;render();pulseClass(boardCard(side,lane),'repositioning',380);
-    logMsg(attacker.name+'がスロット'+(lane+1)+'へ移動');await checkedBattle(wait(300), battleGeneration);
-  }
-  animateCard(side,lane);logMsg(sideLabel(side)+'の'+attacker.name+'が攻撃');await checkedBattle(wait(320), battleGeneration);
-  await checkedBattle(emitFriendlyAction(side,'onFriendlyAttack',{attacker:attacker}), battleGeneration);
-  await checkedBattle(triggerCard(attacker,'onAttack',side,lane,{}), battleGeneration);
-  var targetIndex=hasKeyword(attacker,'unblockable',side)?-1:defenderIndex(enemySide,lane);
-  if(targetIndex>=0&&enemy[targetIndex]){
-    var target=enemy[targetIndex],attackPower=attacker.power*damageMultiplierFor(side),targetBasePower=target.power,targetPower=targetBasePower*damageMultiplierFor(enemySide);
-    var attackerLethal=hasKeyword(attacker,'lethal',side),targetLethal=hasKeyword(target,'lethal',enemySide);
-    await checkedBattle(damage(enemy,targetIndex,attackPower,enemySide,attackerLethal,{sourceType:'combat',sourceSide:side,sourceCard:attacker}), battleGeneration);
-    if(own[lane]===attacker)await checkedBattle(damage(own,lane,targetPower,side,targetLethal,{sourceType:'combat',sourceSide:enemySide,sourceCard:target}), battleGeneration);
-    if(hasKeyword(attacker,'pierce',side)&&attackPower>targetBasePower){await checkedBattle(changeLife(enemySide,-(attackPower-targetBasePower),{sourceType:'combat',laneIndex:lane,sourceCardId:attacker.id,sourceSide:side,sourceCard:attacker}), battleGeneration);}
-    if(enemy[targetIndex])await checkedBattle(triggerCard(enemy[targetIndex],'onDefended',enemySide,targetIndex,{attacker:attacker}), battleGeneration);
-  }else{
-    await checkedBattle(changeLife(enemySide,-(attacker.power*damageMultiplierFor(side)),{sourceType:'combat',laneIndex:lane,sourceCardId:attacker.id,sourceSide:side,sourceCard:attacker}), battleGeneration);
-  }
-  if(own[lane]===attacker)consumeAttack(attacker);
-  render();await checkedBattle(wait(420), battleGeneration);return true;
+  const battleGeneration=state&&state.generation;
+  var result=await checkedBattle(resolveAttack(action,false),battleGeneration);
+  if(result)await checkedBattle(wait(420),battleGeneration);
+  return result;
 }
 async function executeBestCpuPlays(side,limit){
   const battleGeneration = state && state.generation;
@@ -3918,13 +4147,13 @@ window.addEventListener('unhandledrejection',function(event){
 renderHomeProfile();renderSeason1Banner();
 </script>
 <script src="network/config.js?v=2"></script>
-<script src="network/version.js?v=2"></script>
-<script src="network/core.js?v=2"></script>
-<script src="network/engine.js?v=2"></script>
+<script src="network/version.js?v=3"></script>
+<script src="network/core.js?v=3"></script>
+<script src="network/engine.js?v=3"></script>
 <script src="network/session.js?v=2"></script>
 <script src="network/vendor/rtc.js?v=2"></script>
 <script src="network/transport.js?v=2"></script>
-<script src="network/lan.js?v=2"></script>
+<script src="network/lan.js?v=3"></script>
 </body>
 </html>
 

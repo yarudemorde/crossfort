@@ -2,6 +2,8 @@
   "name": "crossfort-network-tools",
   "private": true,
   "scripts": {
+    "test": "node --test tests/*regression.cjs tests/*.test.cjs",
+    "test:yellow:browser": "node tests/yellow-set3-browser.cjs",
     "build:network": "node network/build-vendor.mjs",
     "test:network": "node --test tests/lan-*.test.cjs"
   },

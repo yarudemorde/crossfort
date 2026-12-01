@@ -1331,6 +1331,8 @@
     else if (event.kind === "destroy") g.showDestroy(side, event.lane);
     else if (event.kind === "collapse")
       g.showLandmarkCollapse(side, event.lane);
+    else if (event.kind === "handBuff")
+      g.showHandPowerGain(side, event.lane);
     else if (event.kind === "number") {
       var node =
         event.zone === "life"

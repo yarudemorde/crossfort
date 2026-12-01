@@ -35,6 +35,7 @@
       "animateCard",
       "showDestroy",
       "showLandmarkCollapse",
+      "showHandPowerGain",
       "floatAt",
       "finish",
       "isHumanSide",
@@ -299,6 +300,10 @@
     g.showLandmarkCollapse = function (side, lane) {
       visual("collapse", { side: side, lane: lane });
       return originals.showLandmarkCollapse.apply(g, arguments);
+    };
+    g.showHandPowerGain = function (side, lane) {
+      visual("handBuff", { side: side, lane: lane });
+      return originals.showHandPowerGain.apply(g, arguments);
     };
     g.floatAt = function (node, text, type) {
       var location = null;
