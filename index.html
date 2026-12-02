@@ -848,8 +848,8 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
   </div>
 </div>
 
-<script src="data/cards.js?v=11"></script>
-<script src="data/card-rules.js?v=9"></script>
+<script src="data/cards.js?v=12"></script>
+<script src="data/card-rules.js?v=10"></script>
 <script>
 var COLOR_CLASS={'緑':'green','白':'white','赤':'red','青':'blue','黒':'black','黄':'yellow'};
 var selectedColor='青',setupMode='cpu',setupFirstChoice='random',setupPlayerColor='青',setupEnemyColor='赤';
@@ -3341,6 +3341,7 @@ var AI_WEIGHTS={
   lookAhead:.12
 };
 
+function aiNamedTokenHandValue(id){var token=NAMED_TOKENS[id];return token&&token.row&&token.row[2]!=null ? .8+Math.max(0,Number(token.row[2])||0)*.6 : 0;}
 function aiSelfDestructsAfterDamage(card){return (rulesFor(card).onDamageDealt||[]).some(function(a){return a.type==='destroySelf';});}
 function aiHasEntryAttack(card){return (rulesFor(card).onPlay||[]).some(function(a){return a.type==='attackForward';});}
 function aiHasAdjacentTokens(card){return (rulesFor(card).onPlay||[]).some(function(a){return a.type==='createAdjacentNamedTokens';});}
@@ -3412,15 +3413,16 @@ function aiYellowProjection(card,lane,side,attackOnly){
     }
     var lifeDamage=initialEnemyLife-aiLifeFor(enemySide),lifeLoss=initialOwnLife-aiLifeFor(side);
     var retained=boardFor(side).indexOf(source)>=0;
-    return {score:score+lifeDamage*AI_WEIGHTS.directDamage-lifeLoss*AI_WEIGHTS.life+Math.min(Math.max(0,8-handFor(side).length+1),Math.max(0,generated))*1.6,lifeDamage:lifeDamage,followUpDamage:aiProjectedCombatDamage(side,false),retained:retained,placements:placements};
+    return {score:score+lifeDamage*AI_WEIGHTS.directDamage-lifeLoss*AI_WEIGHTS.life+Math.min(Math.max(0,8-handFor(side).length+1),Math.max(0,generated))*aiNamedTokenHandValue('token_unit_shamaji_wraith')*.8,lifeDamage:lifeDamage,followUpDamage:aiProjectedCombatDamage(side,false),retained:retained,placements:placements};
   }finally{state=original;}
 }
 function aiDeploymentCounterValue(side,count,played){
   var units=handFor(side).filter(function(c){return c!==played&&c.type==='ユニット';}).length;
   return landmarkFor(side).reduce(function(total,c){
     if(!c||!rulesFor(c).deploymentCounter)return total;
-    var current=c.deploymentCount||0,goal=rulesFor(c).deploymentCounter;
-    return total+count*.45+(current+count>=goal?units*3*1.35:units*count/Math.max(1,goal-current)*.8);
+    var rules=rulesFor(c),current=c.deploymentCount||0,goal=rules.deploymentCounter;
+    var action=(rules.onFriendlyPlaced||[]).find(function(a){return a.type==='incrementDeploymentCounter';}),buff=action?Number(action.amount)||0:0,cycles=Math.floor((current+count)/goal);
+    return total+count*.45+(cycles>0?units*buff*cycles*1.35:units*buff*count/Math.max(1,goal-current)*.8);
   },0);
 }
 
@@ -3573,7 +3575,7 @@ function aiEffectScore(action,side,sourceCard,sourceLane){
   if(action.type==='damageSelf')return -amount*1.4;
   if(action.type==='destroySelf')return -Math.max(1,aiCardPower(sourceCard));
   if(action.type==='attackForward'||action.type==='createAdjacentNamedTokens')return 0; // evaluated together by aiYellowProjection
-  if(action.type==='createNamedTokenCardsInHand')return Math.min(amount||1,Math.max(0,8-handFor(side).length+(handFor(side).indexOf(sourceCard)>=0?1:0)))*2;
+  if(action.type==='createNamedTokenCardsInHand')return Math.min(amount||1,Math.max(0,8-handFor(side).length+(handFor(side).indexOf(sourceCard)>=0?1:0)))*aiNamedTokenHandValue(action.tokenId);
   if(action.type==='incrementDeploymentCounter')return aiDeploymentCounterValue(side,1,sourceCard);
   if(action.type==='createTokens')return Math.min(slots,action.fillAll?slots:(amount||1))*(Number(action.power)||1)*1.65;
   if(action.type==='createTokenCardsInHand'){
@@ -4264,7 +4266,7 @@ window.addEventListener('unhandledrejection',function(event){
 renderHomeProfile();renderSeason1Banner();
 </script>
 <script src="network/config.js?v=2"></script>
-<script src="network/version.js?v=5"></script>
+<script src="network/version.js?v=6"></script>
 <script src="network/core.js?v=5"></script>
 <script src="network/engine.js?v=5"></script>
 <script src="network/session.js?v=2"></script>

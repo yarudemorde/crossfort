@@ -4,7 +4,7 @@ function fixture(g,engine){
  const s=g.state;s.playerTurn=true;s.firstSide='player';s.mana=s.maxMana=s.enemyMana=s.enemyMaxMana=10;s.playerBoard.fill(null);s.enemyBoard.fill(null);s.playerLandmarks.fill(null);s.enemyLandmarks.fill(null);s.playerHand=[];s.enemyHand=[];s.playerLife=s.enemyLife=20;s.grave=[];s.enemyGrave=[];s.enemyDefense.fill(1);s.playerDefense.fill(0);s.animating=false;s.selectedCard=s.selectedSlot=-1;engine?.checkpoint();
 }
 function scenario(g){
- const landmark=cloneCard(g,'失われた都シャマージ');landmark.deploymentCount=7;g.state.playerLandmarks[0]=landmark;
+ const landmark=cloneCard(g,'失われた都シャマージ');landmark.deploymentCount=0;g.state.playerLandmarks[0]=landmark;
  const scout=cloneCard(g,'熱砂の遊撃兵');g.state.playerBoard[4]=scout;
  const unit=cloneCard(g,'地下回廊の刺客'),guard=cloneCard(g,'太陽知らずの守衛');g.state.playerHand=[unit,guard];return guard;
 }
@@ -21,19 +21,19 @@ test('CPU, local and LAN use identical guard chains, hand buffs, token removal a
   if(engine){const buffs=made.events.filter(e=>e.type==='visual'&&e.event.kind==='handBuff');assert.equal(buffs.length,1);assert.deepEqual(Object.keys(buffs[0].event).sort(),['kind','lane','side']);}
   expected.push(Core.copy(result(g)));engine?.stop();
  }
- assert.deepEqual(expected[1],expected[0]);assert.deepEqual(expected[2],expected[0]);assert.equal(expected[0].count,0);assert.equal(expected[0].hand[0][1],6);assert.equal(expected[0].life[1],13);
+ assert.deepEqual(expected[1],expected[0]);assert.deepEqual(expected[2],expected[0]);assert.equal(expected[0].count,0);assert.equal(expected[0].hand[0][1],4);assert.equal(expected[0].life[1],15);
 });
 test('LAN reload during a queued attack replays the pending revenge once and preserves buffed token and count',async()=>{
  const first=makeEngine();first.engine.start(config(first.g));await settle();fixture(first.g,first.engine);
- const g=first.g,landmark=cloneCard(g,'失われた都シャマージ');landmark.deploymentCount=9;g.state.playerLandmarks[4]=landmark;
+ const g=first.g,landmark=cloneCard(g,'失われた都シャマージ');landmark.deploymentCount=2;g.state.playerLandmarks[4]=landmark;
  const held=g.makeNamedToken('token_unit_shamaji_wraith'),mesh=cloneCard(g,'隷属の末裔メシュルカ');g.state.playerHand=[held,mesh];g.state.enemyHand=[cloneCard(g,'原始的な投槍')];
  const stable=first.engine.checkpoint(),command={kind:'play',side:'player',payload:{cardId:mesh._lanId,lane:0,mode:'normal'}};
- const task=first.engine.run(command);await settle();const request=first.engine.getRequest();assert.equal(request.kind,'revenge');assert.equal(request.owner,'enemy');assert.equal(held.power,5);assert.equal(landmark.deploymentCount,0);
+ const task=first.engine.run(command);await settle();const request=first.engine.getRequest();assert.equal(request.kind,'revenge');assert.equal(request.owner,'enemy');assert.equal(held.power,2);assert.equal(landmark.deploymentCount,0);
  const second=makeEngine(),replay=second.engine.recover(config(second.g),stable,{command,inputs:[]});await settle();const restored=second.engine.getRequest();assert.equal(restored.id,request.id);
- assert.equal(second.g.state.playerHand[0].power,5);assert.equal(second.g.state.playerLandmarks[4].deploymentCount,0);
+ assert.equal(second.g.state.playerHand[0].power,2);assert.equal(second.g.state.playerLandmarks[4].deploymentCount,0);
  first.engine.choose('enemy',request.id,{cancel:true});second.engine.choose('enemy',restored.id,{cancel:true});await Promise.all([task,replay]);
- assert.deepEqual(Core.copy(second.g.state.playerHand),Core.copy(g.state.playerHand));assert.equal(second.g.state.playerHand.length,2);assert.equal(second.g.state.playerHand[0].power,5);assert.equal(second.g.state.playerHand[1].power,2);assert.notEqual(second.g.state.playerHand[0]._lanId,second.g.state.playerHand[1]._lanId);assert.equal(second.g.state.enemyLife,16);
+ assert.deepEqual(Core.copy(second.g.state.playerHand),Core.copy(g.state.playerHand));assert.equal(second.g.state.playerHand.length,3);assert.equal(second.g.state.playerHand[0].power,2);assert.equal(second.g.state.playerHand[1].power,1);assert.equal(second.g.state.playerHand[2].power,1);assert.equal(new Set(second.g.state.playerHand.map(c=>c._lanId)).size,3);assert.equal(second.g.state.enemyLife,16);
  const checkpoint=second.engine.checkpoint(),third=makeEngine();await third.engine.recover(config(third.g),checkpoint,null);
- assert.equal(third.g.state.playerHand[0].power,5);assert.equal(third.g.state.playerLandmarks[4].deploymentCount,0);const view=Core.project(third.g.state,'player').state;assert.equal(view.playerHand[0].power,5);assert.equal(view.playerLandmarks[4].deploymentCount,0);
+ assert.equal(third.g.state.playerHand[0].power,2);assert.equal(third.g.state.playerLandmarks[4].deploymentCount,0);const view=Core.project(third.g.state,'player').state;assert.equal(view.playerHand[0].power,2);assert.equal(view.playerLandmarks[4].deploymentCount,0);
  for(const item of [first,second,third])item.engine.stop();
 });
