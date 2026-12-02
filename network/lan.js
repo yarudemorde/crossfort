@@ -88,6 +88,8 @@
   var base = {};
   [
     "isHumanSide",
+    "reserveInputAllowed",
+    "useReserveResource",
     "sideLabel",
     "playSelectedCard",
     "attack",
@@ -1328,6 +1330,8 @@
     var own = session.role === "host" ? "player" : "enemy",
       side = event.side === own ? "player" : "enemy";
     if (event.kind === "attack") g.animateCard(side, event.lane);
+    else if (event.kind === "reserve")
+      g.animateReserveResource(side, event.previousMana).catch(function (e) { if (e !== g.staleBattle) console.error(e); });
     else if (event.kind === "destroy") g.showDestroy(side, event.lane);
     else if (event.kind === "collapse")
       g.showLandmarkCollapse(side, event.lane);
@@ -1617,6 +1621,16 @@
             (session && session.guestIdentity && session.guestIdentity.name) ||
             "対戦相手";
     return base.sideLabel(side);
+  };
+  g.reserveInputAllowed = function (side) {
+    if (g.state && g.state.matchMode === "lan") return side === "player" && canInput();
+    return base.reserveInputAllowed(side);
+  };
+  g.useReserveResource = function (side) {
+    if (!active || !g.state || g.state.matchMode !== "lan") return base.useReserveResource(side);
+    if (side !== "player" || !canInput() || !g.canUseReserveResource(side)) return false;
+    command("reserve", {});
+    return true;
   };
   g.playSelectedCard = function (mode) {
     if (!active || !g.state || g.state.matchMode !== "lan")

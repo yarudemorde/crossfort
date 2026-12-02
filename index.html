@@ -487,6 +487,7 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
 <link rel="stylesheet" href="parchment.css?v=15">
 <link rel="stylesheet" href="season-result.css">
 <link rel="stylesheet" href="hand-draw.css">
+<link rel="stylesheet" href="reserve-resource.css?v=1">
 <link rel="stylesheet" href="battle-hud.css?v=4">
 <link rel="stylesheet" href="network/lan.css?v=2">
 </head>
@@ -680,6 +681,8 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
       <span><b>5</b> レーン</span><span><b>20</b> LIFE</span><span><b>5</b> 初期手札</span>
     </div>
 
+    <p class="setupReserveRule">後攻は「予備資源」を1つ所持します。自分のターン中に1戦につき1回、現在資源を+1できます。最大資源は変わらず、現在資源の上限は10です。使用するまで持ち越せます。</p>
+
     <div class="setupSection setupPanel">
       <div class="setupLabelRow"><span class="setupStep">01</span><div><div class="setupLabel">対戦形式</div><div class="setupHelp">遊び方を選択</div></div></div>
       <div class="modeGrid setupChoiceGrid">
@@ -728,7 +731,7 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
     <button class="battleMenuToggle" id="battleMenuToggle" type="button" onclick="toggleBattleMenu()" aria-label="戦闘メニューを開く" aria-expanded="false" aria-controls="battleMenu" title="戦闘メニュー"><span aria-hidden="true">☰</span></button>
     <div class="battleMenu" id="battleMenu" hidden><button type="button" onclick="returnToLobby()">ロビーに戻る</button></div>
     <div class="battleHudHeading"><span class="small" id="enemyName">CPU</span><span class="turn" id="turnLabel">TURN 1</span><span class="battleHudMeta">手札 <span id="enemyHandCount">5</span></span></div>
-    <div class="battleHudStats"><div class="battleDeckCounts"><span class="hudCount" title="相手の山札" role="group" aria-label="相手の山札枚数"><img src="assets/ui/battle/hud/hud_deck.png" alt=""><span id="enemyDeckCount">25</span></span><span class="hudCount" title="相手の墓地" role="group" aria-label="相手の墓地枚数"><img src="assets/ui/battle/hud/hud_grave.png" alt=""><span id="enemyGraveCount">0</span></span></div><span class="life enemy"><img src="assets/ui/battle/hud/hud_life_crest.png" alt=""><span id="enemyLife" title="LIFE">20</span></span><div class="resourceHud"><div class="resourceTrack" id="enemyResourceTrack"><div class="resourceSlots" id="enemyResourceSlots"></div></div><b id="enemyMana">1/1</b></div></div>
+    <div class="battleHudStats"><div class="battleDeckCounts"><span class="hudCount" title="相手の山札" role="group" aria-label="相手の山札枚数"><img src="assets/ui/battle/hud/hud_deck.png" alt=""><span id="enemyDeckCount">25</span></span><span class="hudCount" title="相手の墓地" role="group" aria-label="相手の墓地枚数"><img src="assets/ui/battle/hud/hud_grave.png" alt=""><span id="enemyGraveCount">0</span></span></div><span class="life enemy"><img src="assets/ui/battle/hud/hud_life_crest.png" alt=""><span id="enemyLife" title="LIFE">20</span></span><div class="resourceHud"><div class="resourceTrack" id="enemyResourceTrack"><div class="resourceSlots" id="enemyResourceSlots"></div></div><button class="reserveResource" id="enemyReserveResource" type="button" hidden aria-label="予備資源"><span class="reserveAmount">+1</span><span class="reserveStatus"></span></button><b id="enemyMana">1/1</b></div></div>
   </div>
 
   <div class="boardWrap defenseWrap"><div class="board defenseBoard" id="enemyDefense" aria-label="相手の防衛線"></div></div>
@@ -743,7 +746,7 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
   <div class="boardWrap defenseWrap"><div class="board defenseBoard" id="playerDefense" aria-label="自分の防衛線"></div></div>
   <div class="battleHud battleHudPlayer" id="bottomBattleHud">
     <div class="battleHudHeading"><span class="small" id="playerName">PLAYER 1</span><button class="battleReturn" id="backBattleBtn" onclick="returnToDecks()" hidden>デッキ選択</button></div>
-    <div class="battleHudStats"><div class="battleDeckCounts"><span class="hudCount" title="自分の山札" role="group" aria-label="自分の山札枚数"><img src="assets/ui/battle/hud/hud_deck.png" alt=""><span id="playerDeckCount">25</span></span><span class="hudCount" title="自分の墓地" role="group" aria-label="自分の墓地枚数"><img src="assets/ui/battle/hud/hud_grave.png" alt=""><span id="graveCount">0</span></span></div><span class="life player"><img src="assets/ui/battle/hud/hud_life_crest.png" alt=""><span id="playerLife" title="LIFE">20</span></span><div class="resourceHud"><div class="resourceTrack" id="playerResourceTrack"><div class="resourceSlots" id="playerResourceSlots"></div></div><b id="mana">1/1</b></div></div>
+    <div class="battleHudStats"><div class="battleDeckCounts"><span class="hudCount" title="自分の山札" role="group" aria-label="自分の山札枚数"><img src="assets/ui/battle/hud/hud_deck.png" alt=""><span id="playerDeckCount">25</span></span><span class="hudCount" title="自分の墓地" role="group" aria-label="自分の墓地枚数"><img src="assets/ui/battle/hud/hud_grave.png" alt=""><span id="graveCount">0</span></span></div><span class="life player"><img src="assets/ui/battle/hud/hud_life_crest.png" alt=""><span id="playerLife" title="LIFE">20</span></span><div class="resourceHud"><div class="resourceTrack" id="playerResourceTrack"><div class="resourceSlots" id="playerResourceSlots"></div></div><button class="reserveResource" id="playerReserveResource" type="button" hidden aria-label="予備資源"><span class="reserveAmount">+1</span><span class="reserveStatus"></span></button><b id="mana">1/1</b></div></div>
   </div>
   <div class="controls" id="controls" style="display:none">
     <div class="controlInner">
@@ -847,6 +850,9 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
   </div>
 </div>
 
+<div id="reserveModal" class="reserveDialog" role="dialog" aria-modal="true" aria-labelledby="reserveTitle" aria-describedby="reserveDescription" hidden>
+  <div class="reservePanel"><h2 id="reserveTitle">予備資源</h2><p id="reserveDescription">このターンの資源を1増やします。</p><p>1戦につき1回使用できます。</p><div class="reserveActions"><button id="reserveBack" type="button" onclick="closeReserveResource()">戻る</button><button id="reserveConfirm" type="button" onclick="confirmReserveResource()">使用する</button></div></div>
+</div>
 <script src="data/cards.js?v=11"></script>
 <script src="data/card-rules.js?v=9"></script>
 <script>
@@ -1632,6 +1638,8 @@ async function drainEffects(){
 var battleGenerationCounter=0;
 var staleBattle=Object.freeze({staleBattle:true});
 function cancelBattleRequests(battle){
+  closeReserveResource();reserveTransfers.forEach(function(node){node.remove();});reserveTransfers.clear();
+  document.querySelectorAll('.reserveUsing,.reservePending').forEach(function(node){node._reserveAnimation=null;node.classList.remove('reserveUsing','reservePending');});
   cancelPlacementMotion();
   cancelHandDraw();
   if(!battle)return;
@@ -1731,6 +1739,7 @@ function startGame(color,opponentColor,mode,playerDeckId,enemyDeckId,firstChoice
       playerDefense:[0,0,0,0,0],enemyDefense:[0,0,0,0,0],
       playerLaneStates:[{},{},{},{},{}],enemyLaneStates:[{},{},{},{},{}],grave:[],enemyGrave:[],
       selectedCard:-1,selectedSlot:-1,playerTurn:firstSide==='player',firstSide:firstSide,gameOver:false,animating:false,targetRequest:null,choiceRequest:null,
+      reserveResources:{player:firstSide==='enemy'?1:0,enemy:firstSide==='player'?1:0},reserveUsedTurn:{player:null,enemy:null},
       extraTurns:{player:0,enemy:0},battleHistory:[],
       eventMode:!!gameOptions.eventMode,eventStage:Number(gameOptions.eventStage)||0,
       enemyLabel:gameOptions.enemyLabel||'CPU',eventBoss:!!gameOptions.boss,eventBossPulseRound:0,aiStallTurns:0
@@ -2059,6 +2068,71 @@ function renderResourceSlots(side,rootId,trackId){
   }
   root.innerHTML=html;root.setAttribute('data-resource-state',signature);
 }
+// Public, authoritative reserve state is indexed by the real side, not the HUD.
+function reserveResourceFor(side){return state&&state.reserveResources&&state.reserveResources[side]===1?1:0;}
+function isSecondSide(side){return !!(state&&(side==='player'||side==='enemy')&&(state.firstSide==='player'||state.firstSide==='enemy')&&side!==state.firstSide);}
+function reserveInputAllowed(side){return !!state&&state.matchMode!=='lan';} // LAN installs an ownership/connection gate.
+function reserveRuleAllows(side,allowAnimating){
+  if(!state||state.gameOver||activeSide()!==side||!isSecondSide(side)||!reserveResourceFor(side)||manaFor(side)>=10)return false;
+  if(state.targetRequest||state.choiceRequest||(!allowAnimating&&state.animating))return false;
+  var runtime=effectRuntimes.get(state);
+  return !(runtime&&(runtime.draining||runtime.defer||runtime.queue.length||runtime.pending.length));
+}
+function canUseReserveResource(side){return reserveRuleAllows(side,false)&&isHumanSide(side)&&reserveInputAllowed(side);}
+var reservePrompt=null,reserveTransfers=new Set();
+function closeReserveResource(){
+  var prompt=reservePrompt;reservePrompt=null;var modal=$('reserveModal');if(modal)modal.hidden=true;
+  if(prompt&&prompt.focus&&typeof prompt.focus.focus==='function'&&prompt.focus.isConnected)prompt.focus.focus();
+}
+function openReserveResource(side){
+  if(!canUseReserveResource(side))return false;
+  reservePrompt={side:side,generation:state.generation,focus:document.activeElement};
+  $('reserveModal').hidden=false;$('reserveConfirm').disabled=false;
+  if(typeof $('reserveConfirm').focus==='function')$('reserveConfirm').focus();return true;
+}
+async function confirmReserveResource(){
+  var prompt=reservePrompt;
+  if(!prompt||!state||prompt.generation!==state.generation||!canUseReserveResource(prompt.side)){closeReserveResource();return false;}
+  closeReserveResource();return useReserveResource(prompt.side);
+}
+function renderReserveResource(side,id){
+  var button=$(id),visible=isSecondSide(side),available=reserveResourceFor(side)>0;
+  button.hidden=!visible;button.classList.toggle('spent',!available);button.disabled=!canUseReserveResource(side);
+  button.setAttribute('aria-label','予備資源：'+(available?'未使用、資源を1増やす':'使用済み'));
+  button.title='予備資源：'+(available?'未使用':'使用済み');
+  var status=button.querySelector('.reserveStatus');if(status)status.textContent=available?'':'済';
+  button.onclick=function(){openReserveResource(side);};
+  var hud=id==='playerReserveResource'?$('bottomBattleHud'):$('topBattleHud');var resourceHud=hud.querySelector('.resourceHud');if(resourceHud)resourceHud.classList.toggle('hasReserve',visible);
+}
+function reserveResourceNode(side){return document.querySelector('.battleHud[data-side="'+side+'"] .reserveResource');}
+async function animateReserveResource(side,previousMana){
+  if(placementMotionReduced())return;
+  var button=reserveResourceNode(side),hud=document.querySelector('.battleHud[data-side="'+side+'"]'),slot=hud&&hud.querySelectorAll('.resourceSlot')[previousMana],ghost=null;
+  var token={};if(button){button._reserveAnimation=token;button.classList.add('reserveUsing');}if(slot)slot.classList.add('reservePending');
+  if(button&&slot){
+    var from=button.getBoundingClientRect(),to=slot.getBoundingClientRect();
+    ghost=document.createElement('span');ghost.className='reserveTransfer';ghost.style.left=(from.left+from.width/2-6)+'px';ghost.style.top=(from.top+from.height/2-6)+'px';
+    document.body.appendChild(ghost);reserveTransfers.add(ghost);
+    if(typeof ghost.animate==='function')ghost.animate([{opacity:0,transform:'rotate(45deg) scale(.5)'},{offset:.2,opacity:1,transform:'rotate(45deg) scale(1)'},{offset:.8,opacity:1,transform:'translate('+(to.left+to.width/2-from.left-from.width/2)+'px,'+(to.top+to.height/2-from.top-from.height/2)+'px) rotate(45deg) scale(.7)'},{opacity:0,transform:'translate('+(to.left+to.width/2-from.left-from.width/2)+'px,'+(to.top+to.height/2-from.top-from.height/2)+'px) rotate(45deg) scale(1.5)'}],{duration:420,easing:'ease-in-out',fill:'forwards'});
+  }
+  try{await wait(420);}finally{
+    if(button&&button._reserveAnimation===token){button._reserveAnimation=null;button.classList.remove('reserveUsing');}if(slot)slot.classList.remove('reservePending');
+    if(ghost){ghost.remove();reserveTransfers.delete(ghost);}
+  }
+}
+async function executeReserveResource(side,cpu){
+  if(cpu?(!reserveRuleAllows(side,true)||isHumanSide(side)):!canUseReserveResource(side))return false;
+  var battle=state,generation=state.generation,wasAnimating=state.animating,previousMana=manaFor(side);
+  // Consume atomically, before the first asynchronous boundary.
+  state.animating=true;state.reserveResources[side]=0;
+  state.reserveUsedTurn=state.reserveUsedTurn||{player:null,enemy:null};state.reserveUsedTurn[side]=state.turn;
+  changeMana(side,1);logMsg(sideLabel(side)+'が予備資源を使用：現在資源+1');render();
+  try{await checkedBattle(Promise.resolve(),generation);await checkedBattle(animateReserveResource(side,previousMana),generation);}
+  finally{if(state===battle&&state.generation===generation&&!state.gameOver){state.animating=wasAnimating;render();}}
+  return true;
+}
+async function useReserveResource(side){return executeReserveResource(side,false);}
+
 function renderBattleHud(topSide,bottomSide){
   $('topBattleHud').setAttribute('data-side',topSide);
   $('bottomBattleHud').setAttribute('data-side',bottomSide);
@@ -2071,6 +2145,8 @@ function renderBattleHud(topSide,bottomSide){
   $('turnLabel').textContent='TURN '+state.turn+' / '+sideLabel(activeSide());
   renderResourceSlots(topSide,'enemyResourceSlots','enemyResourceTrack');
   renderResourceSlots(bottomSide,'playerResourceSlots','playerResourceTrack');
+  renderReserveResource(topSide,'enemyReserveResource');renderReserveResource(bottomSide,'playerReserveResource');
+  if(reservePrompt&&(!canUseReserveResource(reservePrompt.side)||reservePrompt.generation!==state.generation))closeReserveResource();
 }
 // One asset set for both sides; future regional artwork can replace this reference.
 var DEFENSE_LINE_ART={
@@ -3993,10 +4069,49 @@ async function executeAttackAction(action){
   if(result)await checkedBattle(wait(420),battleGeneration);
   return result;
 }
+// Compare the best one/two-card budget plans. Score only a newly enabled plan,
+// so spending a reserve never earns points merely for increasing the mana bar.
+function aiReservePlan(side,budget){
+  var key=side==='player'?'mana':'enemyMana',prior=state[key],actions;
+  state[key]=budget;
+  try{actions=getPlayableActions(side).filter(function(a){return a.score>=AI_MIN_PLAY_SCORE;});}finally{state[key]=prior;}
+  var ranked=actions.slice().sort(function(a,b){return b.score-a.score;}),best={score:0,actions:[],lethal:false,preventsLethal:false};
+  var unique=[];
+  for(var i=0;i<ranked.length;i++)if(!unique.some(function(a){return a.handIndex===ranked[i].handIndex;})){unique.push(ranked[i]);if(unique.length>=10)break;}
+  function consider(plan){
+    var score=plan.reduce(function(sum,a){return sum+a.score;},0);
+    if(score<=best.score)return;
+    best={score:score,actions:plan,lethal:plan.some(function(a){return a.lethal;}),preventsLethal:plan.some(function(a){return a.card.type==='ユニット'&&a.lane>=0&&aiDefensivePlacementScore(a.card,a.lane,side).preventsLethal;})};
+  }
+  unique.forEach(function(a){consider([a]);});
+  for(var i=0;i<unique.length;i++)for(var j=i+1;j<unique.length;j++){
+    var a=unique[i],b=unique[j];if(a.cost+b.cost>budget)continue;
+    if(a.lane>=0&&b.lane===a.lane&&a.card.type===b.card.type){
+      b=ranked.find(function(other){return other.handIndex===b.handIndex&&other.lane!==a.lane;});if(!b)continue;
+    }
+    consider([a,b]);
+  }
+  return best;
+}
+function chooseCpuReserveAction(side){
+  if(!reserveRuleAllows(side,true))return null;
+  var current=manaFor(side),normal=aiReservePlan(side,current),boosted=aiReservePlan(side,current+1);
+  var newlyEnabled=boosted.actions.reduce(function(sum,a){return sum+a.cost;},0)>current;
+  if(!newlyEnabled)return null;
+  var benefit=boosted.score-normal.score;
+  var futureTargets=handFor(side).filter(function(c){return lowestPlayableCost(c,side)>current+1;}).length;
+  var opportunityCost=Math.max(3,5.2-Math.min(6,state.turn||1)*.3+Math.min(3,futureTargets)*.6);
+  var urgent=(boosted.lethal&&!normal.lethal)||(boosted.preventsLethal&&!normal.preventsLethal);
+  if(!urgent&&benefit<opportunityCost)return null;
+  return {kind:'reserve',side:side,score:benefit-opportunityCost,urgent:urgent,plan:boosted,without:normal};
+}
+
 async function executeBestCpuPlays(side,limit){
   const battleGeneration = state && state.generation;
   var used=0;
   while(!state.gameOver&&used<limit){
+    var reserveAction=chooseCpuReserveAction(side);
+    if(reserveAction){if(await checkedBattle(executeReserveResource(side,true),battleGeneration))continue;}
     var bestPlay=chooseBestPlayAction(side);
     if(!bestPlay||bestPlay.score<AI_MIN_PLAY_SCORE)break;
     if(!await checkedBattle(executePlayAction(bestPlay), battleGeneration))break;
@@ -4128,6 +4243,11 @@ window.addEventListener('unhandledrejection',function(event){
   if(event.reason===staleBattle){event.preventDefault();return;}
   reportRuntimeError(event.reason);
 });
+document.addEventListener&&document.addEventListener('keydown',function(event){
+  if(!reservePrompt)return;
+  if(event.key==='Escape'){event.preventDefault();closeReserveResource();}
+  else if(event.key==='Tab'){event.preventDefault();var back=$('reserveBack'),confirm=$('reserveConfirm');(document.activeElement===back?confirm:back).focus();}
+});
 // Fit names to each existing card width, including responsive and newly rendered cards.
 (function(){
   var queued=false;
@@ -4147,13 +4267,13 @@ window.addEventListener('unhandledrejection',function(event){
 renderHomeProfile();renderSeason1Banner();
 </script>
 <script src="network/config.js?v=2"></script>
-<script src="network/version.js?v=3"></script>
-<script src="network/core.js?v=3"></script>
-<script src="network/engine.js?v=3"></script>
+<script src="network/version.js?v=4"></script>
+<script src="network/core.js?v=4"></script>
+<script src="network/engine.js?v=4"></script>
 <script src="network/session.js?v=2"></script>
 <script src="network/vendor/rtc.js?v=2"></script>
 <script src="network/transport.js?v=2"></script>
-<script src="network/lan.js?v=3"></script>
+<script src="network/lan.js?v=4"></script>
 </body>
 </html>
 

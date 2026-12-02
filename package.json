@@ -4,6 +4,8 @@
   "scripts": {
     "test": "node --test tests/*regression.cjs tests/*.test.cjs",
     "test:yellow:browser": "node tests/yellow-set3-browser.cjs",
+    "test:reserve:browser": "node tests/reserve-resource-browser.cjs",
+    "simulate:reserve": "node scripts/simulate-reserve.cjs",
     "build:network": "node network/build-vendor.mjs",
     "test:network": "node --test tests/lan-*.test.cjs"
   },

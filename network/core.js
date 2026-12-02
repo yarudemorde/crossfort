@@ -312,6 +312,14 @@
       maxMana: get(recipient, "maxMana", "enemyMaxMana"),
       enemyMana: get(other, "mana", "enemyMana"),
       enemyMaxMana: get(other, "maxMana", "enemyMaxMana"),
+      reserveResources: {
+        player: (state.reserveResources || {})[recipient] === 1 ? 1 : 0,
+        enemy: (state.reserveResources || {})[other] === 1 ? 1 : 0,
+      },
+      reserveUsedTurn: {
+        player: (state.reserveUsedTurn || {})[recipient] || null,
+        enemy: (state.reserveUsedTurn || {})[other] || null,
+      },
       playerHand: ownHand.map(function (c) {
         return cardCopy(c, recipient);
       }),
@@ -430,7 +438,7 @@
     var error = null,
       choice = packet.kind === "choice";
     if (
-      ["play", "attack", "end", "choice", "surrender"].indexOf(packet.kind) < 0
+      ["play", "attack", "end", "reserve", "choice", "surrender"].indexOf(packet.kind) < 0
     )
       error = "不明な操作です";
     else if (
