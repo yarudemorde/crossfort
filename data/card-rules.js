@@ -1,7 +1,7 @@
 // Declarative per-card effects. Shared effect execution stays in index.html.
 // Load after cards.js and before the game script. See data/README.md.
 var CARD_RULES={
-  '失われた都シャマージ':{deploymentCounter:3,onFriendlyPlaced:[{type:'incrementDeploymentCounter',threshold:3,amount:1}]},
+  '失われた都シャマージ':{deploymentCounter:5,onFriendlyPlaced:[{type:'incrementDeploymentCounter',threshold:5,amount:1}]},
   '熱砂の遊撃兵':{onFriendlyDestroyed:[{type:'attackForward',otherUnitDestroyed:true}]},
   '砂漠の伏兵':{onDestroyed:[{type:'createNamedTokenCardsInHand',tokenId:'token_unit_shamaji_wraith',amount:1}]},
   '地底に息づく抵抗':{onPlay:[{type:'createNamedTokenCardsInHand',tokenId:'token_unit_shamaji_wraith',amount:2}]},

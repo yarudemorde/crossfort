@@ -21,7 +21,7 @@ async function play(g,card,lane=0,side='player',mode='normal'){
 function lm(g,count=0,lane=4){const card=c(g,names[0]);card.deploymentCount=count;g.state.playerLandmarks[lane]=card;return card;}
 function onBoard(g,card,lane=0,side='player'){g.boardFor(side)[lane]=card;return card;}
 async function hit(g,card,lane=0,side='player'){card.canAttack=true;return g.executeAttackAction({card,side,lane,destination:lane});}
-test('all eight yellow cards and named token match the checked card master',()=>{
+test('all eight yellow cards and named token match the checked card master with the explicit count-five override',()=>{
  const g=fresh(),master=require('./fixtures/yellow-set3-master.json');
  for(const expected of master.cards){
   const card=c(g,expected.name);
@@ -94,7 +94,7 @@ test('ambusher soul effect, generation spells and hand limit eight',async()=>{
  while(g.state.playerHand.length<7)g.state.playerHand.push(w(g));await play(g,c(g,names[3]),-1);assert.equal(g.state.playerHand.length,8);
 });
 test('guard spawns only snapshotted adjacent empty lanes, resolves left before right and counts all placements',async()=>{
- const g=fresh(),landmark=lm(g),scout=onBoard(g,c(g,names[1]),4);g.state.enemyDefense.fill(1);
+ const g=fresh(),landmark=lm(g,2),scout=onBoard(g,c(g,names[1]),4);g.state.enemyDefense.fill(1);
  const entries=[],original=g.resolveCardEnteredSlot;g.resolveCardEnteredSlot=async(s,l,c)=>{entries.push([l,c.name,g.state.enemyLife]);return original(s,l,c);};
  await play(g,c(g,names[6]),2);assert.deepEqual(entries.map(x=>x[0]),[2,1,3]);assert.equal(landmark.deploymentCount,0);assert.equal(g.state.playerBoard[1],null);assert.equal(g.state.playerBoard[3],null);assert.equal(g.state.enemyLife,15);assert.equal(entries[2][2],18);assert.equal(g.state.mana,6);assert.ok(scout);
 });
@@ -102,35 +102,35 @@ test('guard edge lanes, full adjacency and distant empty lanes',async()=>{
  for(const lane of [0,4]){const g=fresh();await play(g,c(g,names[6]),lane);assert.equal(g.state.playerBoard.filter(Boolean).length,2);assert.equal(g.state.playerBoard[lane===0?1:3].id,tokenId);}
  const g=fresh();onBoard(g,c(g,'農民'),1);onBoard(g,c(g,'農民'),3);await play(g,c(g,names[6]),2);assert.equal(g.state.playerBoard.filter(Boolean).length,3);assert.equal(g.state.playerBoard[0],null);assert.equal(g.state.playerBoard[4],null);
 });
-test('two to three buffs only current hand unit instances including tokens, resets and repeats independently',async()=>{
- const g=fresh(),a=lm(g,2,0),b=lm(g,0,1),handUnit=c(g,'農民'),handToken=w(g),spell=c(g,names[3]),deckUnit=c(g,'農民'),graveUnit=c(g,'農民'),boardUnit=onBoard(g,c(g,'農民'),4);
+test('four to five buffs only current hand unit instances including tokens, resets and repeats independently',async()=>{
+ const g=fresh(),a=lm(g,4,0),b=lm(g,0,1),handUnit=c(g,'農民'),handToken=w(g),spell=c(g,names[3]),deckUnit=c(g,'農民'),graveUnit=c(g,'農民'),boardUnit=onBoard(g,c(g,'農民'),4);
  g.state.playerHand=[handUnit,handToken,spell];g.state.playerDeck=[deckUnit];g.state.grave=[graveUnit];
  await play(g,c(g,names[1]),2);assert.equal(a.deploymentCount,0);assert.equal(b.deploymentCount,1);assert.equal(handUnit.power,3);assert.equal(handToken.power,2);assert.equal(handToken.basePower,1);assert.equal(deckUnit.power,2);assert.equal(graveUnit.power,2);assert.equal(boardUnit.power,2);assert.equal(spell.power,undefined);assert.equal(w(g).power,1);
  await play(g,handToken,3);assert.equal(handToken.power,2);assert.equal(a.deploymentCount,1);assert.equal(b.deploymentCount,2);assert.equal(c(g,'農民').power,2);
- a.deploymentCount=2;b.deploymentCount=0;g.state.playerBoard[2]=null;await play(g,c(g,names[1]),2);assert.equal(handUnit.power,4);assert.equal(a.deploymentCount,0);
+ a.deploymentCount=4;b.deploymentCount=0;g.state.playerBoard[2]=null;await play(g,c(g,names[1]),2);assert.equal(handUnit.power,4);assert.equal(a.deploymentCount,0);
 });
 test('multiple landmarks trigger on the same placement without sharing counters or changing printed power',async()=>{
- const g=fresh(),a=lm(g,2,0),b=lm(g,2,1),unit=c(g,'農民');g.state.playerHand=[unit];await play(g,c(g,names[1]),2);assert.equal(unit.power,4);assert.equal(unit.permanentPowerBonus,2);assert.equal(a.deploymentCount,0);assert.equal(b.deploymentCount,0);assert.equal(unit.basePower,2);
+ const g=fresh(),a=lm(g,4,0),b=lm(g,4,1),unit=c(g,'農民');g.state.playerHand=[unit];await play(g,c(g,names[1]),2);assert.equal(unit.power,4);assert.equal(unit.permanentPowerBonus,2);assert.equal(a.deploymentCount,0);assert.equal(b.deploymentCount,0);assert.equal(unit.basePower,2);
 });
-test('six actual placements trigger two independent three-count cycles and stack hand buffs',async()=>{
+test('ten actual placements trigger two independent five-count cycles and stack hand buffs',async()=>{
  const g=fresh(),landmark=lm(g),unit=c(g,'農民'),token=w(g);g.state.playerHand=[unit,token];
- for(let i=1;i<=6;i++){
+ for(let i=1;i<=10;i++){
   if(g.state.playerBoard[0])await g.destroy('player',0);
   await play(g,c(g,names[1]),0);
-  assert.equal(landmark.deploymentCount,i%3);assert.equal(unit.power,2+Math.floor(i/3));assert.equal(token.power,1+Math.floor(i/3));
+  assert.equal(landmark.deploymentCount,i%5);assert.equal(unit.power,2+Math.floor(i/5));assert.equal(token.power,1+Math.floor(i/5));
  }
  assert.equal(unit.permanentPowerBonus,2);assert.equal(token.permanentPowerBonus,2);assert.equal(w(g).power,1);
 });
 test('placement is counted before burning kills a unit; slot movement never counts',async()=>{
- const g=fresh(),landmark=lm(g,2),unit=c(g,names[1]),hand=w(g);g.state.playerHand=[hand];g.setLaneStatus('player',2,'burning');await play(g,unit,2);assert.equal(landmark.deploymentCount,0);assert.equal(hand.power,2);assert.equal(g.state.playerBoard[2],null);
+ const g=fresh(),landmark=lm(g,4),unit=c(g,names[1]),hand=w(g);g.state.playerHand=[hand];g.setLaneStatus('player',2,'burning');await play(g,unit,2);assert.equal(landmark.deploymentCount,0);assert.equal(hand.power,2);assert.equal(g.state.playerBoard[2],null);
  const moving=onBoard(g,c(g,'緋帳の曲芸兵'),1);moving.canAttack=true;await g.executeAttackAction({side:'player',card:moving,lane:1,destination:2});assert.equal(landmark.deploymentCount,0);
 });
 test('grave, hand effect, discovery, dive and soul redeployment all share placement counting',async()=>{
  const g=fresh(),landmark=lm(g),unit=c(g,names[1]);g.state.grave.push(unit);await g.deployFromZone('player',g.state.grave,{unitOnly:true});assert.equal(landmark.deploymentCount,1);
  const handUnit=c(g,names[2]);g.state.playerHand=[handUnit];await g.deployFromZone('player',g.state.playerHand,{unitOnly:true});assert.equal(landmark.deploymentCount,2);
- const discovered=c(g,'奇襲する砂蜘蛛');await g.executeActions([{type:'deploySelf'}],'player',-1,discovered,{discoveredCard:discovered,claimed:false});assert.equal(landmark.deploymentCount,0);
- await play(g,c(g,'海底の徘徊者'),3,'player','dive');assert.equal(landmark.deploymentCount,1);assert.equal(g.state.playerBoard[3],null);
- const soul=c(g,'女教皇アウローン');g.state.grave.push(soul);g.state.playerLandmarks[3]=c(g,'黄金色の聖杯');g.chooseRelicSlot=async()=>3;await g.resolveSoulEcho('player',3,soul);assert.equal(landmark.deploymentCount,2);
+ const discovered=c(g,'奇襲する砂蜘蛛');await g.executeActions([{type:'deploySelf'}],'player',-1,discovered,{discoveredCard:discovered,claimed:false});assert.equal(landmark.deploymentCount,3);
+ await play(g,c(g,'海底の徘徊者'),3,'player','dive');assert.equal(landmark.deploymentCount,4);assert.equal(g.state.playerBoard[3],null);
+ const soul=c(g,'女教皇アウローン');g.state.grave.push(soul);g.state.playerLandmarks[3]=c(g,'黄金色の聖杯');g.chooseRelicSlot=async()=>3;await g.resolveSoulEcho('player',3,soul);assert.equal(landmark.deploymentCount,0);
 });
 test('Meshurka normal and revenge placements attack, generate wraiths and retain normal attack allowance',async()=>{
  for(const revenge of [false,true]){
@@ -166,7 +166,7 @@ test('no user input unlocks during automatic attack chains',async()=>{
 test('CPU scores early landmark, near-threshold hand buff, adjacent slots, entry lethal and token fragility',()=>{
  const g=fresh('cpu'),landmark=c(g,names[0]),mesh=c(g,names[7]),token=w(g),guard=c(g,names[6]);g.state.playerHand=[landmark,mesh,token,guard];
  assert.ok(g.aiComboOrderScore(landmark,0,0,'player',9)>0);
- const l=lm(g,0);const early=g.aiDeploymentCounterValue('player',1,token);l.deploymentCount=2;assert.ok(g.aiDeploymentCounterValue('player',1,token)>early+1);
+ const l=lm(g,0);const early=g.aiDeploymentCounterValue('player',1,token);l.deploymentCount=4;assert.ok(g.aiDeploymentCounterValue('player',1,token)>early+1);
  g.state.enemyDefense.fill(1);g.state.enemyLife=4;assert.equal(g.evaluatePlayAction(mesh,1,0,'player','normal',5).lethal,true);
  const center=g.aiYellowProjection(guard,2,'player',false);onBoard(g,c(g,'農民'),1);const blocked=g.aiYellowProjection(guard,2,'player',false);assert.equal(center.placements,3);assert.equal(blocked.placements,2);assert.ok(center.score>blocked.score);
  assert.equal(g.aiYellowProjection(token,0,'player',false).retained,false);assert.equal(g.aiDefensivePlacementScore(token,0,'player').preventsLethal,false);
