@@ -316,6 +316,10 @@
         player: (state.reserveResources || {})[recipient] === 1 ? 1 : 0,
         enemy: (state.reserveResources || {})[other] === 1 ? 1 : 0,
       },
+      reserveArmed: {
+        player: !!(state.reserveArmed || {})[recipient],
+        enemy: !!(state.reserveArmed || {})[other],
+      },
       reserveUsedTurn: {
         player: (state.reserveUsedTurn || {})[recipient] || null,
         enemy: (state.reserveUsedTurn || {})[other] || null,

@@ -53,7 +53,7 @@ async function match(env,index,enabled){
   }
   if(g.state.gameOver)break;
   stall[side]=attacks?0:had?Math.min(3,stall[side]+1):0;
-  await g.processTurnEvent(side,'onTurnEnd');if(g.checkGame())break;
+  g.disarmReserveResource(side);await g.processTurnEvent(side,'onTurnEnd');if(g.checkGame())break;
   if(!await g.beginExtraTurn(side))await g.prepareNextTurn(g.otherSide(side));
   g.state.animating=false;turns++;
  }
@@ -85,7 +85,7 @@ if(!isMainThread){
   const worker=new Worker(__filename,{workerData:{indices:Array.from({length:count},(_,i)=>i).filter(i=>i%workers===w),control}});
   worker.on('message',m=>{if(m.game){all.push(m.game);if(all.length%120===0)console.log(`${all.length}/${count*(control?2:1)} games (${Math.round((Date.now()-started)/1000)}s)`);}});worker.on('error',reject);worker.on('exit',code=>code?reject(Error('Worker exit '+code)):resolve());
  }))).then(()=>{
-  all.sort((a,b)=>a.index-b.index||Number(a.enabled)-Number(b.enabled));const result={generatedAt:new Date().toISOString(),method:'Production CPU self-play; 12 fixed legal decks, all 144 ordered matchups x 10 seeds, alternating first side. Paired no-reserve control uses identical decks/seeds. No card data changes. Max 160 turns/2000 actions; unresolved reported separately.',seconds:(Date.now()-started)/1000,definitions,enabled:aggregate(all.filter(g=>g.enabled),definitions),control:control?aggregate(all.filter(g=>!g.enabled),definitions):null,games:all};
+  all.sort((a,b)=>a.index-b.index||Number(a.enabled)-Number(b.enabled));const result={generatedAt:new Date().toISOString(),method:'Production CPU self-play; 12 fixed legal decks, all 144 ordered matchups x 10 seeds, alternating first side. Paired no-reserve control uses identical decks/seeds. Toggle selection; reserve consumed only by actual payment after normal mana. No card data changes. Max 160 turns/2000 actions; unresolved reported separately.',seconds:(Date.now()-started)/1000,definitions,enabled:aggregate(all.filter(g=>g.enabled),definitions),control:control?aggregate(all.filter(g=>!g.enabled),definitions):null,games:all};
   fs.mkdirSync(path.dirname(out),{recursive:true});fs.writeFileSync(out,serializeReport(result));console.log(JSON.stringify({out,seconds:result.seconds,enabled:result.enabled,control:result.control}));
  }).catch(e=>{console.error(e);process.exit(1);});
 }

@@ -462,7 +462,7 @@
           throw Error("このユニットは攻撃できません");
         if (p.cardId !== attacker._lanId) throw Error("盤面が更新されました");
       } else if (command.kind === "reserve") {
-        if (!g.canUseReserveResource(side)) throw Error("予備資源を使用できません");
+        if (typeof p.enabled !== "boolean" || p.enabled === g.isReserveArmed(side) || !g.canUseReserveResource(side)) throw Error("予備資源を切り替えできません");
       } else if (command.kind !== "end") throw Error("操作内容が不正です");
     }
     async function run(command) {
@@ -479,7 +479,7 @@
         } else if (command.kind === "attack")
           await originals.attack(command.side, p.lane);
         else if (command.kind === "end") await originals.endTurn();
-        else if (command.kind === "reserve") await originals.useReserveResource(command.side);
+        else if (command.kind === "reserve") await originals.useReserveResource(command.side, p.enabled);
         else if (command.kind === "surrender")
           g.finish(command.side === "enemy", "投了");
       } catch (e) {

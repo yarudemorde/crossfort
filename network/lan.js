@@ -1626,10 +1626,10 @@
     if (g.state && g.state.matchMode === "lan") return side === "player" && canInput();
     return base.reserveInputAllowed(side);
   };
-  g.useReserveResource = function (side) {
-    if (!active || !g.state || g.state.matchMode !== "lan") return base.useReserveResource(side);
+  g.useReserveResource = function (side, enabled) {
+    if (!active || !g.state || g.state.matchMode !== "lan") return base.useReserveResource(side, enabled);
     if (side !== "player" || !canInput() || !g.canUseReserveResource(side)) return false;
-    command("reserve", {});
+    command("reserve", { enabled: typeof enabled === "boolean" ? enabled : !g.isReserveArmed(side) });
     return true;
   };
   g.playSelectedCard = function (mode) {
