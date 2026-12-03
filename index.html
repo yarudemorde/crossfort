@@ -494,6 +494,7 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
 <link rel="stylesheet" href="network/lan.css?v=4">
 <link rel="preload" as="image" href="assets/home/crossfort-castle.webp">
 <link rel="stylesheet" href="app-shell.css?v=3">
+<link rel="stylesheet" href="viewport.css?v=1">
 </head>
 <body>
 
@@ -858,6 +859,8 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
       <button class="settingChoice" data-view-choice="pc" onclick="setViewMode('pc')">PC版<br><small>盤面・カードを広く表示</small></button>
       <button class="settingChoice" data-view-choice="full" onclick="setViewMode('full')">フルサイズ版<br><small>PC画面いっぱいに盤面を拡大</small></button>
     </div>
+    <button id="fullscreenButton" class="settingChoice" type="button" onclick="CFViewport.toggleFullscreen()" aria-pressed="false">全画面表示</button>
+    <p id="fullscreenStatus" class="infoSub" role="status"></p>
     <button class="modalClose" onclick="closeSettings()">閉じる</button>
   </div>
 </div>
@@ -898,8 +901,8 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
   </div>
 </div>
 
-<script src="data/cards.js?v=13"></script>
-<script src="data/card-rules.js?v=11"></script>
+<script src="data/cards.js?v=14"></script>
+<script src="data/card-rules.js?v=12"></script>
 <script>
 var COLOR_CLASS={'緑':'green','白':'white','赤':'red','青':'blue','黒':'black','黄':'yellow'};
 var selectedColor='青',setupMode='cpu',setupFirstChoice='random',setupPlayerColor='青',setupEnemyColor='赤';
@@ -1363,7 +1366,10 @@ function showCatalog(routeOptions){
   },routeOptions||{});
 }
 function loadSavedDecks(){
-  try{var raw=JSON.parse(localStorage.getItem('crossfort_decks_v1')||'[]');return Array.isArray(raw)?raw:[];}catch(e){return [];}
+  try{var raw=JSON.parse(localStorage.getItem('crossfort_decks_v1')||'[]');return Array.isArray(raw)?raw.map(function(deck){return deck&&deck.cards?Object.assign({},deck,{cards:normalizeDeckCardNames(deck.cards)}):deck;}):[];}catch(e){return [];}
+}
+function normalizeDeckCardNames(cards){
+  var result=Object.create(null);Object.keys(cards||{}).forEach(function(name){var resolved=CARD_NAME_ALIASES[name]||name;result[resolved]=(result[resolved]||0)+(Number(cards[name])||0);});return result;
 }
 function persistSavedDecks(){try{localStorage.setItem('crossfort_decks_v1',JSON.stringify(savedDecks));return true;}catch(e){return false;}}
 function getSavedDeck(id){for(var i=0;i<savedDecks.length;i++)if(savedDecks[i].id===id)return savedDecks[i];return null;}
@@ -1402,11 +1408,11 @@ function deckCodeDecodeText(code){
   return new TextDecoder().decode(bytes);
 }
 function createDeckCode(deck){
-  var entries=[];
-  for(var name in deck.cards)if(Object.prototype.hasOwnProperty.call(deck.cards,name)&&deck.cards[name]>0){
+  var entries=[],counts=normalizeDeckCardNames(deck.cards);
+  for(var name in counts)if(Object.prototype.hasOwnProperty.call(counts,name)&&counts[name]>0){
     var resolved=CARD_NAME_ALIASES[name]||name,id=CARD_IDS[resolved];
     if(!id)throw new Error('未登録のカードが含まれています: '+resolved);
-    entries.push([id,Number(deck.cards[name])]);
+    entries.push([id,Number(counts[name])]);
   }
   entries.sort(function(a,b){return a[0].localeCompare(b[0]);});
   var payload={v:1,n:String(deck.name||'共有デッキ').slice(0,40),a:String(deck.author||(playerProfile.name||'プレイヤー')).slice(0,30),c:(deck.colors||[]).slice(0,2),d:entries};
@@ -1826,7 +1832,7 @@ function buildDeck(color){
 }
 function buildSavedDeck(deck){
   var cards=[];if(!deck)return cards;
-  for(var name in deck.cards){var template=cardTemplateByName(name),count=Math.min(4,Math.max(0,Number(deck.cards[name])||0));if(!template)continue;for(var i=0;i<count;i++)cards.push(cloneCard(template.row,template.color));}
+  var counts=normalizeDeckCardNames(deck.cards);for(var name in counts){var template=cardTemplateByName(name),count=Math.min(4,Math.max(0,Number(counts[name])||0));if(!template)continue;for(var i=0;i<count;i++)cards.push(cloneCard(template.row,template.color));}
   return shuffle(cards);
 }
 function startGame(color,opponentColor,mode,playerDeckId,enemyDeckId,firstChoice,gameOptions){
@@ -3328,7 +3334,12 @@ function placementTarget(side,lane,card){
     top=style?(parseFloat(style.paddingTop)||0)+(parseFloat(style.borderTopWidth)||0):5;
     bottom=style?(parseFloat(style.paddingBottom)||0)+(parseFloat(style.borderBottomWidth)||0):5;
   }
-  return {left:rect.left+left,top:rect.top+top,width:Math.max(1,rect.width-left-right),height:Math.max(1,rect.height-top-bottom)};
+  var width=Math.max(1,rect.width-left-right),height=Math.max(1,rect.height-top-bottom);
+  if(card.type==='ユニット'&&document.documentElement.getAttribute('data-fluid-layout')==='true'){
+    var fittedWidth=Math.min(width,height*5/7),fittedHeight=Math.min(height,width*7/5);
+    return {left:rect.left+left+(width-fittedWidth)/2,top:rect.top+top+(height-fittedHeight)/2,width:fittedWidth,height:fittedHeight};
+  }
+  return {left:rect.left+left,top:rect.top+top,width:width,height:height};
 }
 async function animateHandPlacement(side,lane,card,origin){
   if(placementMotionReduced()||(origin&&origin.dragged))return;
@@ -3360,7 +3371,7 @@ function showDestroy(side,index){
   fallenEffectRects[side+':unit:'+index]=r;
   ghost.className=el.className.replace(/\b(attackable|attacking|summoning|hit)\b/g,'')+' fxGhost'; ghost.style.left=r.left+'px'; ghost.style.top=r.top+'px';
   ghost.style.width=r.width+'px'; ghost.style.height=r.height+'px';
-  document.body.appendChild(ghost); setTimeout(function(){ghost.remove();},580);
+  ($('gameScreen')||document.body).appendChild(ghost); setTimeout(function(){ghost.remove();},580);
 }
 async function changeLife(side,amount,source){
   var runtime=effectRuntime();runtime.defer++;
@@ -4580,13 +4591,14 @@ window.addEventListener('unhandledrejection',function(event){
   new MutationObserver(schedule).observe(document.body,{childList:true,subtree:true});
   new ResizeObserver(schedule).observe(document.body);
   window.addEventListener('resize',schedule);
+  window.addEventListener('crossfort:layout',schedule);
   if(document.fonts)document.fonts.ready.then(schedule);
   schedule();
 })();
 renderHomeProfile();renderSeason1Banner();
 </script>
 <script src="network/config.js?v=2"></script>
-<script src="network/version.js?v=11"></script>
+<script src="network/version.js?v=12"></script>
 <script src="network/core.js?v=5"></script>
 <script src="network/engine.js?v=6"></script>
 <script src="network/session.js?v=2"></script>
@@ -4594,6 +4606,7 @@ renderHomeProfile();renderSeason1Banner();
 <script src="network/transport.js?v=2"></script>
 <script src="network/lan.js?v=8"></script>
 <script src="assets/ui/app-shell.js?v=2"></script>
+<script src="assets/ui/viewport.js?v=1"></script>
 </body>
 </html>
 

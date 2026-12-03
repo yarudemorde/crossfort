@@ -1,7 +1,7 @@
 const {test}=require('node:test');
 const assert=require('node:assert/strict');
 const {environment,cloneCard,Core}=require('./lan-harness.cjs');
-const names=['失われた都シャマージ','熱砂の遊撃兵','砂漠の伏兵','地底に息づく抵抗','地下回廊の刺客','静謐を破る足音','太陽知らずの守衛','隷属の末裔メシュルカ'];
+const names=['失われた都シャマージ','熱砂の遊撃兵','砂漠の伏兵','地底に息づく抵抗','地下回廊の刺客','石畳の下より','太陽知らずの守衛','光を求める者メシュルカ'];
 const tokenId='token_unit_shamaji_wraith';
 function fresh(mode='local'){
  const g=environment();g.state={generation:1,gameOver:false,animating:false,matchMode:mode,playerTurn:true,turn:1,firstSide:'player',playerLife:20,enemyLife:20,mana:10,enemyMana:10,maxMana:10,enemyMaxMana:10,selectedCard:-1,selectedSlot:-1,playerBoard:Array(5).fill(null),enemyBoard:Array(5).fill(null),playerLandmarks:Array(5).fill(null),enemyLandmarks:Array(5).fill(null),playerDefense:Array(5).fill(0),enemyDefense:Array(5).fill(0),playerHand:[],enemyHand:[],playerDeck:[],enemyDeck:[],grave:[],enemyGrave:[],extraTurns:{player:0,enemy:0}};
@@ -21,7 +21,7 @@ async function play(g,card,lane=0,side='player',mode='normal'){
 function lm(g,count=0,lane=4){const card=c(g,names[0]);card.deploymentCount=count;g.state.playerLandmarks[lane]=card;return card;}
 function onBoard(g,card,lane=0,side='player'){g.boardFor(side)[lane]=card;return card;}
 async function hit(g,card,lane=0,side='player'){card.canAttack=true;return g.executeAttackAction({card,side,lane,destination:lane});}
-test('all eight yellow cards and named token match the checked card master with the explicit count-five override',()=>{
+test('all eight yellow cards and named token match the checked card master',()=>{
  const g=fresh(),master=require('./fixtures/yellow-set3-master.json');
  for(const expected of master.cards){
   const card=c(g,expected.name);

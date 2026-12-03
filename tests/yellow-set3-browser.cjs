@@ -9,8 +9,9 @@ const root=path.join(__dirname,'..');
  for(const width of [1280,390,360]){
   const page=await browser.newPage({viewport:{width,height:width>500?900:844},isMobile:width<500,hasTouch:width<500});const errors=[];page.on('pageerror',e=>errors.push(e.message));
   await page.goto(`http://127.0.0.1:${server.address().port}`);
-  await page.evaluate(()=>{showCatalog();selectCatalogColor('黄');setCatalogFilter('set','C003');});assert.equal(await page.locator('.catalogCard').count(),8);assert.equal(await page.getByText('隷属の末裔メシュルカ',{exact:true}).count(),1);
-  await page.evaluate(()=>{showDeckLibrary();showDeckEditor();toggleEditorColor('黄');setEditorFilter('set','C003');});assert.equal(await page.locator('.deckEditCard').count(),8);
+  const idle=()=>page.waitForFunction(()=>!CFAppUI.snapshot().busy);
+  await page.evaluate(()=>{showCatalog();selectCatalogColor('黄');setCatalogFilter('set','C003');});await idle();assert.equal(await page.locator('.catalogCard').count(),8);assert.equal(await page.getByText('光を求める者メシュルカ',{exact:true}).count(),1);
+  await page.evaluate(()=>showDeckLibrary());await idle();await page.evaluate(()=>showDeckEditor());await idle();await page.evaluate(()=>{toggleEditorColor('黄');setEditorFilter('set','C003');});assert.equal(await page.locator('.deckEditCard').count(),8);
   for(const name of await page.locator('.deckEditName').allTextContents())await page.getByRole('button',{name:name+'を増やす',exact:true}).click();
   assert.equal(await page.evaluate(()=>totalDeckCards(editorCounts)),8);assert.equal(await page.locator('[data-card-name="シャマージの怨霊"]').count(),0);
   await page.evaluate(()=>{
@@ -21,7 +22,7 @@ const root=path.join(__dirname,'..');
    var landmark=testCard('失われた都シャマージ');landmark.deploymentCount=2;state.playerLandmarks[0]=landmark;state.playerBoard[4]=testCard('熱砂の遊撃兵');
    state.playerHand=[testCard('地下回廊の刺客'),testCard('太陽知らずの守衛')];state.selectedCard=-1;state.selectedSlot=-1;render();
   });
-  assert.equal(await page.locator('#playerLandmarks .landmarkCounter').textContent(),'2/5');
+  await idle();assert.equal(await page.locator('#playerLandmarks .landmarkCounter').textContent(),'2/5');
   await page.locator('#playerHand .handCard').nth(1).click();await page.locator('#playerBoard .slot').nth(2).click();await page.locator('#playBtn').click();
   await page.waitForFunction(()=>!state.animating&&!handDrawBusy());
   assert.equal(await page.locator('#playerLandmarks .landmarkCounter').textContent(),'0/5');

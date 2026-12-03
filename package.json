@@ -11,7 +11,8 @@
     "test:interaction:browser": "node tests/battle-interaction-browser.cjs",
     "test:interaction:lan:browser": "node tests/lan-interaction-browser.cjs",
     "test:menu:browser": "node tests/battle-menu-browser.cjs",
-    "test:shell:browser": "node tests/app-shell-browser.cjs"
+    "test:shell:browser": "node tests/app-shell-browser.cjs",
+    "test:viewport:browser": "node tests/viewport-browser.cjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

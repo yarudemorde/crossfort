@@ -13,6 +13,7 @@ await build({
 });
 const files = [
   "assets/ui/app-shell.js",
+  "assets/ui/viewport.js",
   "data/cards.js",
   "data/card-rules.js",
   "network/core.js",

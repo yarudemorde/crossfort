@@ -1,0 +1,126 @@
+/* Last presentation layer. --b and --m are viewport-derived CSS pixels, not zoom/transform.
+   Fixed effects and drag ghosts continue to use getBoundingClientRect() coordinates. */
+#fullscreenButton{width:100%;margin-top:4px}#fullscreenStatus{margin:8px 0 0}
+html[data-fluid-layout="true"]{--app-content-width:100%;--app-nav-height:calc(70 * var(--m));--app-top:calc(env(safe-area-inset-top) + 22 * var(--m));--app-bottom:calc(env(safe-area-inset-bottom) + 16 * var(--m))}
+html[data-fluid-layout="true"] #appContent{padding-left:calc(24 * var(--m));padding-right:calc(24 * var(--m));min-height:var(--viewport-height)}
+html[data-fluid-layout="true"] #appShell .homeNavInner{width:100%}
+html[data-fluid-layout="true"] #appShell .navBtn img{width:calc(34 * var(--m));height:calc(34 * var(--m))}
+html[data-fluid-layout="true"] #appShell .navBtn>span{font-size:calc(10 * var(--m))}
+html[data-fluid-layout="true"] #appContent .homeGrid{grid-template-columns:repeat(4,minmax(0,1fr));gap:calc(14 * var(--m))}
+html[data-fluid-layout="true"] #appContent .homeTile{min-height:calc(150 * var(--m));height:clamp(150px,23dvh,620px)}
+html[data-fluid-layout="true"] #appContent .seasonBanner{height:clamp(180px,26dvh,800px)}
+html[data-fluid-layout="true"] #appContent .seasonTitle{font-size:calc(32 * var(--m))}
+html[data-fluid-layout="true"] #appContent :is(.tileTitle,.savedDeckName,.setupLabel,.eventProgressTitle){font-size:calc(18 * var(--m))}
+html[data-fluid-layout="true"] #appContent :is(.tileSub,.newsItem,.eventLead,.deckLibraryIntro,.setupHelp,.modeHint,.savedDeckMeta,.savedDeckAuthor){font-size:calc(12 * var(--m))}
+html[data-fluid-layout="true"] #appContent :is(.profileName,.newsHeader h2,.catalogTitle,.deckManagerHeader h1){font-size:calc(22 * var(--m))}
+html[data-fluid-layout="true"] #appContent :is(.profileTitle,.newsDate){font-size:calc(11 * var(--m))}
+html[data-fluid-layout="true"] #appContent .headerIcon{width:calc(42 * var(--m));height:calc(42 * var(--m));font-size:calc(21 * var(--m))}
+html[data-fluid-layout="true"] #appContent .battleModeList{grid-template-columns:repeat(3,minmax(0,1fr));gap:calc(18 * var(--m))}
+html[data-fluid-layout="true"] #appContent .battleModeCard{height:clamp(200px,40dvh,1000px);padding:calc(20 * var(--m));align-items:flex-end}
+html[data-fluid-layout="true"] #appContent .battleModeCopy strong{font-size:calc(22 * var(--m));white-space:normal}
+html[data-fluid-layout="true"] #appContent .battleModeCopy>span{font-size:calc(12 * var(--m));white-space:normal}
+html[data-fluid-layout="true"] #appContent .battleMenuHeader h1{font-size:calc(42 * var(--m))}
+html[data-fluid-layout="true"] #appContent .battleMenuHeader p{font-size:calc(14 * var(--m))}
+html[data-fluid-layout="true"] #appContent .quickMatchPanel{max-width:calc(640 * var(--m));margin:0 auto;padding:calc(22 * var(--m))}
+html[data-fluid-layout="true"] #appContent .quickMatchArtwork{height:25dvh;aspect-ratio:auto}
+html[data-fluid-layout="true"] #appContent .startCard{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(16 * var(--m))}
+html[data-fluid-layout="true"] #appContent .startCard>:is(header,.setupRuleStrip,.setupFooter){grid-column:1/-1}
+html[data-fluid-layout="true"] #appContent .setupVersus{display:none}
+html[data-fluid-layout="true"] #appContent :is(.setupPanel,.deckStatsPanel){padding:calc(16 * var(--m))}
+html[data-fluid-layout="true"] #appContent :is(select,input,button){font-size:calc(14 * var(--m))}
+html[data-fluid-layout="true"] #appContent :is(.startBattleBtn,.deckCreateBtn,.eventPrimary,.deckSaveBtn){min-height:calc(54 * var(--m));font-size:calc(17 * var(--m))}
+html[data-fluid-layout="true"] #appContent :is(.modeBtn,.editorColorBtn,.savedDeckSelect,.eventSecondary){min-height:calc(48 * var(--m))}
+html[data-fluid-layout="true"] #appContent .savedDeckList{grid-template-columns:repeat(auto-fit,minmax(min(100%,calc(320 * var(--m))),1fr));gap:calc(14 * var(--m))}
+html[data-fluid-layout="true"] #appContent .catalogGrid{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(210 * var(--m))),1fr));gap:calc(16 * var(--m))}
+html[data-fluid-layout="true"] #appContent .catalogCard{min-height:0;aspect-ratio:5/7;padding:calc(12 * var(--m))}
+html[data-fluid-layout="true"] #appContent .catalogCardName{font-size:calc(19 * var(--m));padding-top:calc(25 * var(--m))}
+html[data-fluid-layout="true"] #appContent .catalogCardText{font-size:calc(12 * var(--m));line-height:1.4}
+html[data-fluid-layout="true"] #appContent .catalogCardType{font-size:calc(10 * var(--m))}
+html[data-fluid-layout="true"] #appContent :is(.catalogCardCost,.catalogCardPower){font-size:calc(18 * var(--m))}
+html[data-fluid-layout="true"] #appContent .deckEditList{grid-template-columns:repeat(auto-fill,minmax(min(100%,calc(320 * var(--m))),1fr));gap:calc(12 * var(--m))}
+html[data-fluid-layout="true"] #appContent :is(.deckEditName,.eventRule strong){font-size:calc(17 * var(--m))}
+html[data-fluid-layout="true"] #appContent :is(.deckEditText,.deckEditMeta,.eventRule){font-size:calc(11 * var(--m))}
+html[data-fluid-layout="true"] #appContent .eventHero{height:30dvh;min-height:calc(220 * var(--m))}
+html[data-fluid-layout="true"] #appContent .eventHero h1{font-size:calc(42 * var(--m))}
+html[data-fluid-layout="true"] #appContent .eventOutcome{width:100%;height:calc(var(--viewport-height) - var(--app-top) - var(--app-bottom) - var(--app-nav-height));min-height:calc(580 * var(--m))}
+html[data-fluid-layout="true"] :is(.resultBattles,.resultActions){max-width:calc(460 * var(--m));font-size:calc(14 * var(--m))}
+html[data-fluid-layout="true"] .resultScore strong{font-size:calc(62 * var(--m))}
+html[data-fluid-layout="true"] :is(.resultActions button,.resultHeader h1){font-size:calc(18 * var(--m))}
+
+html[data-fluid-layout="true"] body.battleActive #gameScreen{
+  width:var(--battle-width);max-width:none;height:var(--viewport-height);max-height:var(--viewport-height);margin:0 auto;
+  padding:calc(env(safe-area-inset-top) + 6px) 8px calc(env(safe-area-inset-bottom) + 6px);
+  --battle-gap:calc(4 * var(--b));--hud-h:calc(62 * var(--b));--defense-h:calc(38 * var(--b));--landmark-h:calc(26 * var(--b));
+  --unit-row-h:calc(148 * var(--b));--log-h:calc(32 * var(--b));--controls-h:calc(50 * var(--b));--hand-h:calc(148 * var(--b));
+}
+html[data-fluid-layout="true"] body.battleActive #gameScreen :is(.board,.defenseBoard){gap:calc(5 * var(--b));--defense-gap:calc(5 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .slot{justify-content:center;padding:calc(2 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .card:not(.handDragGhost){flex:0 0 auto;width:auto;max-width:100%;height:100%;aspect-ratio:5/7;padding:calc(3 * var(--b)) calc(3 * var(--b)) calc(23 * var(--b));gap:calc(2 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .cardType{margin-left:calc(23 * var(--b));min-height:calc(20 * var(--b));font-size:calc(7 * var(--b));line-height:1.2}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .cardName{font-size:calc(12 * var(--b));line-height:1.15}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .card .effect{display:block;max-height:calc(46 * var(--b));font-size:calc(9 * var(--b));line-height:1.25}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .boardCost{left:calc(3 * var(--b));top:calc(3 * var(--b));width:calc(20 * var(--b));height:calc(20 * var(--b));font-size:calc(12 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .card .power{width:calc(21 * var(--b));height:calc(21 * var(--b));font-size:calc(12 * var(--b));bottom:calc(2 * var(--b));right:calc(3 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .card .keywordRow{max-height:calc(21 * var(--b));margin:calc(2 * var(--b)) 0;gap:calc(2 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .card .keywordIcon{width:calc(19 * var(--b));height:calc(19 * var(--b));flex-basis:calc(19 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .card .keywordIcon svg{width:80%;height:80%}
+html[data-fluid-layout="true"] body.battleActive #gameScreen :is(.slotIndex,.landmarkSlot){font-size:calc(11 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .landmarkCounter{font-size:calc(10 * var(--b));padding:calc(1 * var(--b)) calc(4 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .battleHudHeading{height:calc(14 * var(--b));line-height:calc(14 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .battleHudHeading .small{font-size:calc(11 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .battleHudHeading .turn{font-size:calc(11 * var(--b));max-width:none}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .battleHudMeta{font-size:calc(10 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen #topBattleHud .battleHudHeading .small{padding-left:calc(48 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .battleHudStats{height:calc(100% - 14 * var(--b));grid-template-columns:minmax(0,1fr) calc(40 * var(--b)) minmax(0,1fr)}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .battleDeckCounts{font-size:calc(18 * var(--b));gap:calc(14 * var(--b));padding-left:calc(18 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen #topBattleHud .battleDeckCounts{padding-left:calc(48 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .hudCount img{width:calc(26 * var(--b));height:calc(28 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .life{width:calc(40 * var(--b));height:100%;max-height:calc(48 * var(--b));font-size:calc(26 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .battleMenuToggle{width:calc(44 * var(--b));font-size:calc(24 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .resourceTrack{width:100%;height:calc(23 * var(--b));max-width:calc(220 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .resourceSlot img{max-width:calc(15 * var(--b));max-height:calc(23 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .reserveResource{width:calc(44 * var(--b));height:calc(44 * var(--b));flex-basis:calc(44 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .reserveAmount{font-size:calc(14 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .reserveStatus{font-size:calc(9 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .battleInfoRow .log{font-size:calc(12 * var(--b));padding:0 calc(8 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .battleInfoRow .battleToolBtn{font-size:calc(18 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .controlInner{gap:calc(5 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .controlInner .ctrl{min-height:0;font-size:calc(15 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .graveAction{min-height:0;font-size:calc(17 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .hand{--hand-card-width:calc(105.7142857 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .handCard{width:var(--hand-card-width);height:100%;padding:calc(4 * var(--b));gap:calc(2 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .handCard .cost{top:calc(3 * var(--b));left:calc(3 * var(--b));width:calc(22 * var(--b));height:calc(22 * var(--b));font-size:calc(13 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .handMeta{margin-left:calc(25 * var(--b));min-height:calc(22 * var(--b));font-size:calc(8 * var(--b))}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .handName{font-size:calc(13 * var(--b));line-height:1.18}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .handText{max-height:calc(53 * var(--b));font-size:calc(9 * var(--b));line-height:1.25}
+html[data-fluid-layout="true"] body.battleActive #gameScreen .handPower:not(.spellMark){width:calc(23 * var(--b));height:calc(23 * var(--b));font-size:calc(13 * var(--b))}
+html[data-fluid-layout="true"] :is(.detailCard,.spellCastCard){width:min(calc(310 * var(--b)),86vw);min-height:min(calc(434 * var(--b)),80dvh);max-height:86dvh;padding:calc(18 * var(--b))}
+html[data-fluid-layout="true"] .detailName{font-size:calc(26 * var(--b))}
+html[data-fluid-layout="true"] :is(.detailText,.detailKeywordItem span){font-size:calc(14 * var(--b))}
+html[data-fluid-layout="true"] :is(.detailType,.detailKeywordTitle){font-size:calc(11 * var(--b))}
+html[data-fluid-layout="true"] .detailCost{width:calc(38 * var(--b));height:calc(38 * var(--b));font-size:calc(22 * var(--b));left:calc(18 * var(--b));top:calc(18 * var(--b))}
+html[data-fluid-layout="true"] .detailType{margin-left:calc(52 * var(--b));min-height:calc(48 * var(--b))}
+html[data-fluid-layout="true"] .detailPower:not(.spellMark){width:calc(38 * var(--b));height:calc(38 * var(--b));font-size:calc(22 * var(--b))}
+html[data-fluid-layout="true"] :is(.infoBox,.pickerBox){width:min(calc(620 * var(--b)),94vw);max-height:86dvh;font-size:calc(14 * var(--b))}
+html[data-fluid-layout="true"] :is(.pickerCard,.historyItem,.graveName,.infoSub,.settingChoice){font-size:calc(12 * var(--b))}
+html[data-fluid-layout="true"] :is(.settingChoice,.modalClose){min-height:calc(45 * var(--b))}
+html[data-fluid-layout="true"] .fxFloat{font-size:calc(30 * var(--b))}
+html[data-fluid-layout="true"] .targetPrompt{max-width:none;width:min(90vw,calc(600 * var(--b)));font-size:calc(14 * var(--b))}
+html[data-fluid-layout="true"] #resultModal .modalBox{width:min(85vw,calc(700 * var(--b)));font-size:calc(18 * var(--b))}
+@media(min-width:601px) and (max-width:1050px){html[data-fluid-layout="true"] #appContent .homeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-fluid-layout="true"] #appContent .battleModeList{grid-template-columns:1fr}html[data-fluid-layout="true"] #appContent .battleModeCard{height:22dvh}html[data-fluid-layout="true"] #appContent .homeTile{height:17dvh;min-height:140px}html[data-fluid-layout="true"] #appContent .seasonBanner{height:22dvh}}
+
+html[data-fluid-layout="true"] #resultTitle{font-size:calc(34 * var(--b))}
+html[data-fluid-layout="true"] #resultText{font-size:calc(15 * var(--b))}
+html[data-fluid-layout="true"] #resultModal button{min-height:calc(48 * var(--b));font-size:calc(15 * var(--b))}
+
+@media(max-width:600px){html[data-view-mode="full"] .homeGrid{grid-template-columns:repeat(2,minmax(0,1fr))}html[data-view-mode="full"] .catalogGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+html[data-fluid-layout="true"] #appContent .catalogCardCost{width:calc(31 * var(--m));height:calc(31 * var(--m));left:calc(11 * var(--m));top:calc(13 * var(--m))}
+html[data-fluid-layout="true"] #appContent .catalogCardType{margin-left:calc(38 * var(--m));min-height:calc(36 * var(--m))}
+html[data-fluid-layout="true"] #appContent .catalogCardPower:not(.spellMark){width:calc(26 * var(--m));height:calc(26 * var(--m))}
+html[data-fluid-layout="true"] .fxDefenseShield::before{width:min(44%,calc(28 * var(--b)));max-height:calc(42 * var(--b))}
+html[data-fluid-layout="true"] #gameScreen .battleMenu{min-width:calc(170 * var(--b));padding:calc(5 * var(--b))}
+html[data-fluid-layout="true"] #gameScreen .battleMenu button{min-height:calc(44 * var(--b));font-size:calc(13 * var(--b))}
+
+html[data-fluid-layout="true"] #appContent #seasonOutcomeScreen{height:auto;overflow:visible}
+html[data-fluid-layout="true"] .homeToast{font-size:calc(14 * var(--m));max-width:90vw;padding:calc(12 * var(--m)) calc(20 * var(--m));bottom:calc(var(--app-nav-height) + 20 * var(--m) + env(safe-area-inset-bottom))}

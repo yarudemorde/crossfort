@@ -1,0 +1,56 @@
+[
+  {
+    "width": 390,
+    "height": 844,
+    "columns": 2,
+    "battleWidth": 390,
+    "cardWidth": 67.1875,
+    "cardHeight": 98,
+    "passed": true
+  },
+  {
+    "width": 768,
+    "height": 1024,
+    "columns": 3,
+    "battleWidth": 768,
+    "cardWidth": 125.8125,
+    "cardHeight": 176.15625,
+    "passed": true
+  },
+  {
+    "width": 1920,
+    "height": 1080,
+    "columns": 6,
+    "battleWidth": 1920,
+    "cardWidth": 132.84375,
+    "cardHeight": 186,
+    "passed": true
+  },
+  {
+    "width": 2560,
+    "height": 1440,
+    "columns": 6,
+    "battleWidth": 2560,
+    "cardWidth": 178.125,
+    "cardHeight": 249.390625,
+    "passed": true
+  },
+  {
+    "width": 3840,
+    "height": 2160,
+    "columns": 6,
+    "battleWidth": 3840,
+    "cardWidth": 268.65625,
+    "cardHeight": 376.125,
+    "passed": true
+  },
+  {
+    "width": 1440,
+    "height": 2560,
+    "columns": 4,
+    "battleWidth": 1440,
+    "cardWidth": 255.546875,
+    "cardHeight": 357.765625,
+    "passed": true
+  }
+]

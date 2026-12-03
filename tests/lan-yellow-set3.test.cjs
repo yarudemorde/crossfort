@@ -26,7 +26,7 @@ test('CPU, local and LAN use identical guard chains, hand buffs, token removal a
 test('LAN reload during a queued attack replays the pending revenge once and preserves buffed token and count',async()=>{
  const first=makeEngine();first.engine.start(config(first.g));await settle();fixture(first.g,first.engine);
  const g=first.g,landmark=cloneCard(g,'失われた都シャマージ');landmark.deploymentCount=4;g.state.playerLandmarks[4]=landmark;
- const held=g.makeNamedToken('token_unit_shamaji_wraith'),mesh=cloneCard(g,'隷属の末裔メシュルカ');g.state.playerHand=[held,mesh];g.state.enemyHand=[cloneCard(g,'原始的な投槍')];
+ const held=g.makeNamedToken('token_unit_shamaji_wraith'),mesh=cloneCard(g,'光を求める者メシュルカ');g.state.playerHand=[held,mesh];g.state.enemyHand=[cloneCard(g,'原始的な投槍')];
  const stable=first.engine.checkpoint(),command={kind:'play',side:'player',payload:{cardId:mesh._lanId,lane:0,mode:'normal'}};
  const task=first.engine.run(command);await settle();const request=first.engine.getRequest();assert.equal(request.kind,'revenge');assert.equal(request.owner,'enemy');assert.equal(held.power,2);assert.equal(landmark.deploymentCount,0);
  const second=makeEngine(),replay=second.engine.recover(config(second.g),stable,{command,inputs:[]});await settle();const restored=second.engine.getRequest();assert.equal(restored.id,request.id);
