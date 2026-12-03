@@ -9,7 +9,8 @@
     "build:network": "node network/build-vendor.mjs",
     "test:network": "node --test tests/lan-*.test.cjs",
     "test:interaction:browser": "node tests/battle-interaction-browser.cjs",
-    "test:interaction:lan:browser": "node tests/lan-interaction-browser.cjs"
+    "test:interaction:lan:browser": "node tests/lan-interaction-browser.cjs",
+    "test:menu:browser": "node tests/battle-menu-browser.cjs"
   },
   "devDependencies": {
     "esbuild": "0.25.12",

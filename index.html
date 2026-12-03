@@ -490,7 +490,8 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
 <link rel="stylesheet" href="reserve-resource.css?v=2">
 <link rel="stylesheet" href="battle-interaction.css?v=1">
 <link rel="stylesheet" href="battle-hud.css?v=4">
-<link rel="stylesheet" href="network/lan.css?v=2">
+<link rel="stylesheet" href="battle-menu.css?v=1">
+<link rel="stylesheet" href="network/lan.css?v=3">
 </head>
 <body>
 
@@ -510,11 +511,10 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
       <span class="seasonCopy"><span class="seasonTag">シーズン1</span><br><span class="seasonTitle">暁の要塞</span><br><span class="seasonSub" id="seasonBannerStatus">王都へ報告せよ。3連戦を生き延びろ。</span></span><span class="seasonArrow">→</span>
     </button>
     <div class="homeGrid">
-      <button class="homeTile primary battleTile" onclick="showDeckSelect()"><span class="tileIcon">⚔</span><span class="tileTitle">バトル</span><span class="tileSub">CPU戦・対人テスト</span></button>
+      <button class="homeTile primary battleTile" onclick="showDeckSelect()"><span class="tileIcon">⚔</span><span class="tileTitle">バトル</span><span class="tileSub">プレイヤー・CPU・カスタム</span></button>
       <button class="homeTile deckTile" onclick="showDeckLibrary()"><span class="tileIcon">♛</span><span class="tileTitle">デッキ編集</span><span class="tileSub">あなただけの戦略を</span></button>
       <button class="homeTile catalogTile" onclick="showCatalog()"><span class="tileIcon">▤</span><span class="tileTitle">カード図鑑</span><span class="tileSub">すべてのカードを確認</span></button>
       <button class="homeTile missionTile" onclick="showComingSoon('ミッション')"><span class="tileIcon">✥</span><span class="tileTitle">ミッション</span><span class="tileSub">報酬を獲得しよう</span></button>
-      <button class="homeTile lanHomeTile" onclick="CFLan.show()"><span class="tileIcon">⚑</span><span class="tileTitle">通信対戦</span><span class="tileSub">2台のブラウザで対戦</span></button>
     </div>
     <div class="newsHeader"><h2>お知らせ</h2><span>すべて見る ›</span></div>
     <div class="newsList">
@@ -666,14 +666,44 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
   </div>
 </section>
 
+<section id="battleMenuScreen" aria-labelledby="battleMenuTitle">
+  <div class="battleMenuShell">
+    <header class="battleMenuHeader">
+      <button class="battleMenuBack" onclick="showHome()" aria-label="ホームへ戻る">←</button>
+      <div><div class="battleMenuEyebrow">CROSSFORT</div><h1 id="battleMenuTitle">BATTLE</h1><p>対戦形式を選択</p></div>
+    </header>
+    <div class="battleModeList">
+      <button class="battleModeCard playerMatchCard" data-battle-menu-mode="player" onclick="openBattleMode('player')">
+        <span class="battleModeIcon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M6 3 24 21l-3 3L3 6V3h3Zm20 0L8 21l3 3L29 6V3h-3ZM18 22l7-7M22 18l6 10M10 18l-6 10M7 15l7 7"/></svg></span>
+        <span class="battleModeCopy"><strong>PLAYER MATCH</strong><span>他のプレイヤーと対戦</span></span><span class="battleModeArrow" aria-hidden="true">›</span>
+      </button>
+      <button class="battleModeCard cpuMatchCard" data-battle-menu-mode="cpu" onclick="openBattleMode('cpu')">
+        <span class="battleModeIcon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M7 27V13a9 9 0 0 1 18 0v14l-9 3-9-3Zm9-24v12M7 15h18M11 19v6m5-6v8m5-8v6"/></svg></span>
+        <span class="battleModeCopy"><strong>CPU MATCH</strong><span>ランダムなデッキと対戦</span></span><span class="battleModeArrow" aria-hidden="true">›</span>
+      </button>
+      <button class="battleModeCard customMatchCard" data-battle-menu-mode="custom" onclick="openBattleMode('custom')">
+        <span class="battleModeIcon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="m3 8 8-4 10 4 8-4v22l-8 4-10-4-8 4V8Zm8-4v22m10-18v22M17 17l-3 4m3-7v-4l5 1-5 3Z"/></svg></span>
+        <span class="battleModeCopy"><strong>CUSTOM MATCH</strong><span>自由に対戦条件を設定</span></span><span class="battleModeArrow" aria-hidden="true">›</span>
+      </button>
+    </div>
+  </div>
+</section>
+<section id="cpuSetupScreen" aria-labelledby="cpuSetupTitle">
+  <div class="battleMenuShell matchSetupShell">
+    <header class="battleMenuHeader"><button class="battleMenuBack" onclick="showBattleMenu()" aria-label="対戦モード選択へ戻る">←</button><div><div class="battleMenuEyebrow">BATTLE</div><h1 id="cpuSetupTitle">CPU MATCH</h1><p>使用デッキを選択</p></div></header>
+    <div class="quickMatchArtwork" aria-hidden="true"></div>
+    <div class="quickMatchPanel"><label for="cpuMatchDeck">自分の使用デッキ</label><select id="cpuMatchDeck" onchange="cpuMatchDeckSelection=this.value"></select><button class="startBattleBtn" onclick="beginConfiguredGame()">対戦開始</button><p id="cpuMatchError" role="alert"></p></div>
+  </div>
+</section>
+
 <section id="startScreen">
   <div class="startCard battleSetupCard">
     <header class="setupHeader">
-      <button class="backHome" onclick="showHome()" aria-label="ホームへ戻る">←</button>
+      <button class="backHome" onclick="showBattleMenu()" aria-label="対戦モード選択へ戻る">←</button>
       <div class="setupHeaderCopy">
-        <div class="setupEyebrow">BATTLE SETUP</div>
-        <h1>対戦準備</h1>
-        <p>ルールとデッキを選んで戦場へ</p>
+        <div class="setupEyebrow">CUSTOM MATCH</div>
+        <h1>カスタムマッチ</h1>
+        <p>対戦条件とデッキを選択</p>
       </div>
       <span class="setupHeaderMark" aria-hidden="true">⚔</span>
     </header>
@@ -686,7 +716,7 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
       <div class="setupLabelRow"><span class="setupStep">01</span><div><div class="setupLabel">対戦形式</div><div class="setupHelp">遊び方を選択</div></div></div>
       <div class="modeGrid setupChoiceGrid">
         <button class="modeBtn selected" data-mode="cpu" onclick="setMatchMode('cpu')"><span class="modeIcon">♟</span><span class="modeName">VS CPU</span><span class="modeHint">CPUと対戦</span></button>
-        <button class="modeBtn" data-mode="local" onclick="setMatchMode('local')"><span class="modeIcon">♙♟</span><span class="modeName">VS PLAYER</span><span class="modeHint">1台でテスト対戦</span></button>
+        <button class="modeBtn" data-mode="local" onclick="setMatchMode('local')"><span class="modeIcon">♙♟</span><span class="modeName">VS PLAYER</span><span class="modeHint">1台の端末で対戦</span></button>
       </div>
     </div>
 
@@ -844,8 +874,9 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
   <div class="modalBox">
     <h2 id="resultTitle">VICTORY</h2>
     <p id="resultText"></p>
-    <button onclick="beginConfiguredGame()">もう一度</button>
+    <button id="rematchBtn" onclick="beginConfiguredGame()">もう一度</button>
     <button onclick="returnToDecks()" style="margin-top:8px;background:#b9c7d6">デッキ選択へ</button>
+    <button onclick="returnToLobby()" style="margin-top:8px">ホームへ</button>
   </div>
 </div>
 
@@ -1007,6 +1038,7 @@ function hideSeasonScreens(){
   for(var i=0;i<ids.length;i++)if($(ids[i]))$(ids[i]).style.display='none';
 }
 function hideCoreScreens(){
+  hideBattleMenus();
   cancelHandDraw();
   document.body.classList.remove('battleActive');closeBattleMenu();
   $('homeScreen').style.display='none';$('homeNav').style.display='none';
@@ -1235,19 +1267,64 @@ function saveProfile(){
   renderHomeProfile();closeProfileEditor();
 }
 function showHome(){
+  hideBattleMenus();
   cancelHandDraw();
   hideSeasonScreens();clearSeasonBattleTheme();
   renderHomeProfile();renderSeason1Banner();
   $('homeScreen').style.display='block'; $('homeNav').style.display='block';
   $('deckLibraryScreen').style.display='none';$('deckEditorScreen').style.display='none';$('catalogScreen').style.display='none'; $('startScreen').style.display='none'; $('gameScreen').style.display='none'; $('controls').style.display='none';
 }
-function showDeckSelect(){
+// Menu routes are presentation state, separate from cpu/local/lan battle rules.
+var battleMenuMode='custom',cpuMatchDeckSelection='starter:青';
+var CPU_MATCH_COLORS=['緑','白','赤','青','黒','黄'];
+function hideBattleMenus(){
+  ['battleMenuScreen','cpuSetupScreen'].forEach(function(id){var node=$(id);if(node)node.style.display='none';});
+}
+function showBattleMenu(){
+  hideCoreScreens();hideSeasonScreens();clearSeasonBattleTheme();
+  $('battleMenuScreen').style.display='block';window.scrollTo(0,0);
+}
+function showDeckSelect(){showBattleMenu();}
+function openBattleMode(mode){
+  if(mode==='player')showPlayerMatch();
+  else if(mode==='cpu')showCpuMatch();
+  else if(mode==='custom')showCustomMatch();
+}
+function showPlayerMatch(){battleMenuMode='player';CFLan.show();}
+function renderCpuMatchDecks(){
+  var select=$('cpuMatchDeck');select.innerHTML='';
+  CPU_MATCH_COLORS.forEach(function(color){var option=document.createElement('option');option.value='starter:'+color;option.textContent=color+'の基本デッキ';select.appendChild(option);});
+  savedDecks.forEach(function(deck){var option=document.createElement('option');option.value='saved:'+deck.id;option.textContent=deck.name+'（'+deck.colors.join('・')+'）';select.appendChild(option);});
+  var savedId=cpuMatchDeckSelection.indexOf('saved:')===0?cpuMatchDeckSelection.slice(6):'';
+  if(savedId&&!getSavedDeck(savedId))cpuMatchDeckSelection='starter:青';
+  select.value=cpuMatchDeckSelection;
+}
+function showCpuMatch(){
+  hideCoreScreens();hideSeasonScreens();clearSeasonBattleTheme();battleMenuMode='cpu';
+  renderCpuMatchDecks();$('cpuMatchError').textContent='';$('cpuSetupScreen').style.display='block';window.scrollTo(0,0);
+}
+function beginCpuMatch(){
+  var value=$('cpuMatchDeck').value||cpuMatchDeckSelection,id='',color='';
+  if(value.indexOf('saved:')===0){id=value.slice(6);var deck=getSavedDeck(id);if(!deck){$('cpuMatchError').textContent='使用デッキを選び直してください';return;}color=deck.colors[0];}
+  else if(value.indexOf('starter:')===0)color=value.slice(8);
+  if(CPU_MATCH_COLORS.indexOf(color)<0){$('cpuMatchError').textContent='使用デッキを選択してください';return;}
+  cpuMatchDeckSelection=value;
+  // Explicit arguments prevent custom settings from entering quick CPU matches.
+  var enemyColor=CPU_MATCH_COLORS[Math.floor(gameRandom()*CPU_MATCH_COLORS.length)];
+  startGame(color,enemyColor,'cpu',id,'','random');
+  if($('startError').textContent&&$('startError').style.display==='block'){
+    $('cpuMatchError').textContent=$('startError').textContent;
+  }
+}
+function showCustomMatch(){
+  hideCoreScreens();battleMenuMode='custom';$('startError').textContent='';$('startError').style.display='none';
   hideSeasonScreens();clearSeasonBattleTheme();
   $('homeScreen').style.display='none'; $('homeNav').style.display='none';
   $('deckLibraryScreen').style.display='none';$('deckEditorScreen').style.display='none';$('catalogScreen').style.display='none'; $('gameScreen').style.display='none'; $('controls').style.display='none'; $('startScreen').style.display='flex';
   renderSavedDeckSelectors();
 }
 function showCatalog(){
+  hideBattleMenus();
   hideSeasonScreens();clearSeasonBattleTheme();
   $('homeScreen').style.display='none'; $('homeNav').style.display='none'; $('deckLibraryScreen').style.display='none';$('deckEditorScreen').style.display='none';$('startScreen').style.display='none';
   $('gameScreen').style.display='none'; $('controls').style.display='none'; $('catalogScreen').style.display='block';
@@ -1267,6 +1344,7 @@ function cardTemplateByName(name){
   return null;
 }
 function showDeckLibrary(){
+  hideBattleMenus();
   hideSeasonScreens();clearSeasonBattleTheme();
   $('homeScreen').style.display='none';$('homeNav').style.display='none';$('catalogScreen').style.display='none';$('deckEditorScreen').style.display='none';$('startScreen').style.display='none';$('gameScreen').style.display='none';$('controls').style.display='none';
   $('deckLibraryScreen').style.display='block';renderDeckLibrary();window.scrollTo(0,0);
@@ -1586,7 +1664,7 @@ function selectSetupDeck(side,color){
   var root=$(side==='player'?'playerDeckChoices':'opponentDeckChoices'),buttons=root.querySelectorAll('[data-color]');
   for(var i=0;i<buttons.length;i++)buttons[i].classList.toggle('selected',buttons[i].getAttribute('data-color')===color);
 }
-function beginConfiguredGame(){startGame(setupPlayerColor,setupEnemyColor,setupMode,setupPlayerDeckId,setupEnemyDeckId,setupFirstChoice);}
+function beginConfiguredGame(){if(battleMenuMode==='cpu'){beginCpuMatch();return;}startGame(setupPlayerColor,setupEnemyColor,setupMode,setupPlayerDeckId,setupEnemyDeckId,setupFirstChoice);}
 function rulesFor(card){ return CARD_RULES[card.name]||{}; }
 function cloneCard(a,color){
   var printedPower=Math.max(0,a[2]||0);
@@ -1718,6 +1796,8 @@ function buildSavedDeck(deck){
 function startGame(color,opponentColor,mode,playerDeckId,enemyDeckId,firstChoice,gameOptions){
   try{
     gameOptions=gameOptions||{};
+    $('startError').textContent='';$('startError').style.display='none';
+    if($('rematchBtn'))$('rematchBtn').textContent=mode==='lan'?'新しい対戦':'もう一度';
     var playerDefinition=getSavedDeck(playerDeckId),enemyDefinition=getSavedDeck(enemyDeckId);
     if(playerDeckId&&!playerDefinition)throw new Error('プレイヤー1の登録デッキが見つかりません');if(enemyDeckId&&!enemyDefinition)throw new Error('相手の登録デッキが見つかりません');
     color=playerDefinition?playerDefinition.colors[0]:color;opponentColor=enemyDefinition?enemyDefinition.colors[0]:(opponentColor||setupEnemyColor);selectedColor=color;mode=mode||setupMode;firstChoice=firstChoice||setupFirstChoice;
@@ -1725,7 +1805,7 @@ function startGame(color,opponentColor,mode,playerDeckId,enemyDeckId,firstChoice
     var playerCards=playerDefinition?buildSavedDeck(playerDefinition):buildDeck(color);
     var enemyCards=gameOptions.enemyCards?shuffle(gameOptions.enemyCards.slice()):(enemyDefinition?buildSavedDeck(enemyDefinition):buildDeck(opponentColor));
     if(playerDefinition&&playerCards.length!==40)throw new Error('プレイヤー1の登録デッキが40枚ではありません');if(enemyDefinition&&enemyCards.length!==40)throw new Error('相手の登録デッキが40枚ではありません');
-    cancelBattleRequests(state);
+    hideBattleMenus();cancelBattleRequests(state);
     state={
       generation:++battleGenerationCounter,
       turn:1,maxMana:1,mana:1,enemyMaxMana:1,enemyMana:1,
@@ -1766,7 +1846,7 @@ function returnToDecks(){
   $('resultModal').classList.remove('show');
   $('gameScreen').style.display='none';$('controls').style.display='none';document.body.classList.remove('battleActive');closeBattleMenu();
   if(state&&state.eventMode){showSeason1Hub();return;}
-  clearSeasonBattleTheme();$('startScreen').style.display='flex';renderSavedDeckSelectors();
+  clearSeasonBattleTheme();if(battleMenuMode==='cpu')showCpuMatch();else showCustomMatch();
 }
 function closeBattleMenu(){
   var menu=$('battleMenu'),toggle=$('battleMenuToggle');
@@ -4469,13 +4549,13 @@ window.addEventListener('unhandledrejection',function(event){
 renderHomeProfile();renderSeason1Banner();
 </script>
 <script src="network/config.js?v=2"></script>
-<script src="network/version.js?v=8"></script>
+<script src="network/version.js?v=9"></script>
 <script src="network/core.js?v=5"></script>
 <script src="network/engine.js?v=6"></script>
 <script src="network/session.js?v=2"></script>
 <script src="network/vendor/rtc.js?v=2"></script>
 <script src="network/transport.js?v=2"></script>
-<script src="network/lan.js?v=6"></script>
+<script src="network/lan.js?v=7"></script>
 </body>
 </html>
 

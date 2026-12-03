@@ -84,7 +84,8 @@
     flightOrigins = new Map(),
     scanStream = null,
     scanFrame = null,
-    resultRecorded = false;
+    resultRecorded = false,
+    playerMatchStage = "deck";
   var base = {};
   [
     "isHumanSide",
@@ -107,6 +108,7 @@
     "render",
     "renderStableBattle",
     "startGame",
+    "beginConfiguredGame",
   ].forEach(function (name) {
     base[name] = g[name];
   });
@@ -200,8 +202,9 @@
   function ui() {
     var section = document.createElement("section");
     section.id = "lanScreen";
+    section.setAttribute("data-stage", "deck");
     section.innerHTML =
-      '<div class="lanShell"><header class="lanHeader"><button class="lanBack" id="lanHome">ホーム</button><div><small>CROSSFORT / LOCAL LINK</small><h1>通信対戦</h1></div></header><div class="lanPanel"><h2>出陣の準備</h2><label class="lanLabel" for="lanName">プレイヤー名</label><input class="lanInput" id="lanName" maxlength="20"><label class="lanLabel" for="lanDeck">使用デッキ</label><select class="lanSelect" id="lanDeck"></select><button class="lanSecondary" id="lanEditDeck" style="width:100%;margin-top:10px">デッキ編集</button><label class="lanLabel" for="lanMode">接続方式</label><select class="lanSelect" id="lanMode"><option value="cloud">部屋コード（シグナリング利用）</option><option value="manual">接続情報交換（オフライン）</option></select><p class="lanNote" id="lanModeNote"></p></div><div class="lanPanel" id="lanConnectPanel"><h2>戦場への接続</h2><div class="lanActions"><button class="lanPrimary" id="lanCreate">部屋を作成</button><button class="lanSecondary" id="lanJoinFocus">部屋に参加</button></div><label class="lanLabel" for="lanJoinCode">ルームコード／接続コード</label><textarea class="lanInput lanCodeText" id="lanJoinCode" rows="2" autocapitalize="characters" spellcheck="false"></textarea><div class="lanActions"><button class="lanPrimary" id="lanJoin">参加・接続情報を読込</button><button class="lanSecondary" id="lanScan">QR読取</button></div></div><div class="lanPanel" id="lanRoomPanel" hidden><h2 id="lanRoomTitle">対戦ルーム</h2><span class="lanRoomCode" id="lanRoomCode"></span><div class="lanQr" id="lanQr"></div><textarea id="lanShareCode" class="lanInput lanCodeText" readonly aria-label="共有する接続情報"></textarea><div class="lanActions"><button class="lanSecondary" id="lanCopy">コピー</button><button class="lanSecondary" id="lanShare">共有</button></div><div class="lanOpponent"><span id="lanOwnName"></span><b id="lanOwnReady">準備中</b></div><div class="lanOpponent"><span id="lanOpponentName">対戦相手</span><b id="lanOpponentReady">参加待ち</b></div><div class="lanActions"><button class="lanPrimary" id="lanReady" disabled>準備完了</button><button class="lanSecondary" id="lanReconnect">再接続</button></div><button class="lanSecondary" id="lanLeave" style="width:100%;margin-top:10px">部屋から退出</button></div><div class="lanStatus" id="lanStatus" role="status" aria-live="polite">接続待ち</div><p class="lanError" id="lanError" role="alert"></p></div>';
+      '<div class="lanShell"><header class="lanHeader"><button class="lanBack" id="lanHome" aria-label="対戦モード選択へ戻る">←</button><div><small>BATTLE</small><h1>PLAYER MATCH</h1></div></header><div class="lanPanel" id="lanPreparePanel"><h2>使用デッキを選択</h2><label class="lanLabel" for="lanName">プレイヤー名</label><input class="lanInput" id="lanName" maxlength="20"><label class="lanLabel" for="lanDeck">使用デッキ</label><select class="lanSelect" id="lanDeck"></select><button class="lanSecondary" id="lanEditDeck" style="width:100%;margin-top:10px">デッキ編集</button><button class="lanPrimary lanContinue" id="lanContinue">ルームへ進む</button></div><div class="lanPanel" id="lanConnectionOptions"><div class="lanDeckSummary"><span id="lanSelectedDeck"></span><button class="lanSecondary" id="lanChangeDeck">デッキ変更</button></div><label class="lanLabel" for="lanMode">接続方式</label><select class="lanSelect" id="lanMode"><option value="cloud">部屋コード（シグナリング利用）</option><option value="manual">接続情報交換（オフライン）</option></select><p class="lanNote" id="lanModeNote"></p></div><div class="lanPanel" id="lanConnectPanel"><h2>戦場への接続</h2><div class="lanActions"><button class="lanPrimary" id="lanCreate">部屋を作成</button><button class="lanSecondary" id="lanJoinFocus">部屋に参加</button></div><label class="lanLabel" for="lanJoinCode">ルームコード／接続コード</label><textarea class="lanInput lanCodeText" id="lanJoinCode" rows="2" autocapitalize="characters" spellcheck="false"></textarea><div class="lanActions"><button class="lanPrimary" id="lanJoin">参加・接続情報を読込</button><button class="lanSecondary" id="lanScan">QR読取</button></div></div><div class="lanPanel" id="lanRoomPanel" hidden><h2 id="lanRoomTitle">対戦ルーム</h2><span class="lanRoomCode" id="lanRoomCode"></span><div class="lanQr" id="lanQr"></div><textarea id="lanShareCode" class="lanInput lanCodeText" readonly aria-label="共有する接続情報"></textarea><div class="lanActions"><button class="lanSecondary" id="lanCopy">コピー</button><button class="lanSecondary" id="lanShare">共有</button></div><div class="lanOpponent"><span id="lanOwnName"></span><b id="lanOwnReady">準備中</b></div><div class="lanOpponent"><span id="lanOpponentName">対戦相手</span><b id="lanOpponentReady">参加待ち</b></div><div class="lanActions"><button class="lanPrimary" id="lanReady" disabled>準備完了</button><button class="lanSecondary" id="lanReconnect">再接続</button></div><button class="lanSecondary" id="lanLeave" style="width:100%;margin-top:10px">部屋から退出</button></div><div class="lanStatus" id="lanStatus" role="status" aria-live="polite">接続待ち</div><p class="lanError" id="lanError" role="alert"></p></div>';
     document.body.appendChild(section);
     var banner = document.createElement("div");
     banner.id = "lanBattleStatus";
@@ -215,7 +218,15 @@
     document.body.appendChild(scanner);
     $("lanName").value = g.playerProfile.name || "プレイヤー";
     $("lanHome").onclick = function () {
-      leave(true);
+      if (playerMatchStage === "room" && !session) setPlayerMatchStage("deck");
+      else leave(false, true);
+    };
+    $("lanContinue").onclick = function () {
+      try { selectedDeck(); error(""); setPlayerMatchStage("room"); }
+      catch (e) { error(e.message); }
+    };
+    $("lanChangeDeck").onclick = function () {
+      if (!session || (!session.ready && !session.matchId)) setPlayerMatchStage("deck");
     };
     $("lanEditDeck").onclick = function () {
       if (session && session.matchId) {
@@ -336,7 +347,15 @@
       return Core.validateDeck(g.getSavedDeck(value.slice(6)), catalog);
     return Core.starterDeck(value.slice(8), catalog);
   }
+  function setPlayerMatchStage(stage) {
+    playerMatchStage = stage;
+    $("lanScreen").setAttribute("data-stage", stage);
+    var select = $("lanDeck"), index = select.selectedIndex;
+    $("lanSelectedDeck").textContent = select.options && index >= 0 ? select.options[index].textContent : "使用デッキ";
+    $("lanHome").setAttribute("aria-label", stage === "room" && !session ? "デッキ選択へ戻る" : "対戦モード選択へ戻る");
+  }
   function show() {
+    g.battleMenuMode = "player";
     g.hideCoreScreens();
     g.hideSeasonScreens();
     g.clearSeasonBattleTheme();
@@ -354,6 +373,7 @@
       }
     }
     drawRoom();
+    setPlayerMatchStage(session ? "room" : "deck");
     g.scrollTo(0, 0);
   }
   function drawRoom() {
@@ -365,6 +385,7 @@
     $("lanDeck").disabled = exists && (session.ready || !!session.matchId);
     $("lanName").disabled = exists;
     $("lanEditDeck").disabled = exists && (session.ready || !!session.matchId);
+    $("lanChangeDeck").disabled = exists && (session.ready || !!session.matchId);
     if (
       exists &&
       session.deckSelection &&
@@ -568,6 +589,7 @@
   }
   async function setupSession(restoring) {
     if (!session) return;
+    setPlayerMatchStage("room");
     recovery = new Core.ResumeGuard(
       session.pausedAt ||
         (session.matchId ? session.lastConnectedAt || Date.now() : 0),
@@ -1077,6 +1099,7 @@
     if (s.choiceRequest) g.renderPicker();
     else $("pickerModal").classList.remove("show");
     if (s.gameOver) {
+      $("rematchBtn").textContent = "新しい対戦";
       $("resultTitle").textContent =
         view.winner === "player"
           ? "VICTORY"
@@ -1158,7 +1181,7 @@
         session.guestIdentity &&
         session.guestIdentity.name) ||
       "対戦相手";
-    $("backBattleBtn").textContent = "通信対戦";
+    $("backBattleBtn").textContent = "PLAYER MATCH";
     $("turnLabel").textContent =
       "TURN " +
       g.state.turn +
@@ -1544,7 +1567,7 @@
     status(reason);
     drawRoom();
   }
-  function leave(goHome) {
+  function leave(goHome, goMenu) {
     if (
       session &&
       !session.ended &&
@@ -1606,10 +1629,16 @@
     error("");
     status("接続待ち");
     drawRoom();
-    if (goHome) {
+    if (goMenu) {
+      $("lanScreen").style.display = "none";
+      g.showBattleMenu();
+    } else if (goHome) {
       $("lanScreen").style.display = "none";
       base.showHome();
-    } else $("lanScreen").style.display = "block";
+    } else {
+      setPlayerMatchStage("deck");
+      $("lanScreen").style.display = "block";
+    }
   }
   g.isHumanSide = function (side) {
     if (g.state && g.state.matchMode === "lan") return side === "player";
@@ -1728,7 +1757,12 @@
       return base[fn]();
     };
   });
+  g.beginConfiguredGame = function () {
+    if (session && g.state && g.state.matchMode === "lan") { leave(false); return; }
+    return base.beginConfiguredGame();
+  };
   g.showHome = function () {
+    if (session) { leave(true); return; }
     if ($("lanScreen")) $("lanScreen").style.display = "none";
     return base.showHome();
   };
@@ -1764,11 +1798,15 @@
   };
   ui();
   g.CFLan = { show: show, leave: leave, reconnect: reconnect };
-  var linked = new URLSearchParams(g.location.hash.slice(1)).get("lan");
-  if (linked) {
+  function openSharedRoomLink() {
+    var linked = new URLSearchParams(g.location.hash.slice(1)).get("lan");
+    if (!linked) return false;
     show();
     $("lanJoinCode").value = linked;
-  } else {
+    return true;
+  }
+  g.addEventListener("hashchange", openSharedRoomLink);
+  if (!openSharedRoomLink()) {
     var resume = load();
     if (resume && resume.matchId && !resume.ended) show();
   }
