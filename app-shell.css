@@ -55,12 +55,11 @@ html:has(.appNavVisible) { scroll-padding-bottom: calc(var(--app-nav-height) + e
   width: 34px;
   height: 34px;
   object-fit: contain;
-  opacity: .78;
+  image-rendering: pixelated;
   pointer-events: none;
 }
 #appShell .navBtn > span { font-size: 10px; line-height: 1.2; white-space: nowrap; }
 #appShell .navBtn.active { color: #f0eeea; background: #e9e6dc12; }
-#appShell .navBtn.active img { opacity: 1; }
 #appShell .navBtn:focus-visible { outline: 1px solid #d4d0c8; outline-offset: -3px; }
 html[data-view-mode="mobile"] { --app-content-width: 430px; }
 html[data-view-mode="mobile"] #appShell #homeNav {
