@@ -85,7 +85,8 @@
     scanStream = null,
     scanFrame = null,
     resultRecorded = false,
-    playerMatchStage = "deck";
+    playerMatchStage = "deck",
+    editingDeckFromRoom = false;
   var base = {};
   [
     "isHumanSide",
@@ -237,8 +238,7 @@
         error("準備を解除してからデッキを編集してください");
         return;
       }
-      section.style.display = "none";
-      base.showDeckLibrary();
+      base.showDeckLibrary({keepPlayerSession:true});
     };
     $("lanCreate").onclick = function () {
       create().catch(function (e) {
@@ -347,6 +347,10 @@
       return Core.validateDeck(g.getSavedDeck(value.slice(6)), catalog);
     return Core.starterDeck(value.slice(8), catalog);
   }
+  function showScreen(id, options) {
+    if (g.presentAppScreen) return g.presentAppScreen(id, options);
+    $(id).style.display = id === "gameScreen" ? "grid" : "block";
+  }
   function setPlayerMatchStage(stage) {
     playerMatchStage = stage;
     $("lanScreen").setAttribute("data-stage", stage);
@@ -359,7 +363,6 @@
     g.hideCoreScreens();
     g.hideSeasonScreens();
     g.clearSeasonBattleTheme();
-    $("lanScreen").style.display = "block";
     decks();
     error("");
     if (!session) {
@@ -374,7 +377,7 @@
     }
     drawRoom();
     setPlayerMatchStage(session ? "room" : "deck");
-    g.scrollTo(0, 0);
+    showScreen("lanScreen", {passive:false});
   }
   function drawRoom() {
     var exists = !!session;
@@ -1072,9 +1075,7 @@
       g.clearSeasonBattleTheme();
     }
     active = true;
-    $("lanScreen").style.display = "none";
-    $("gameScreen").style.display = "grid";
-    $("controls").style.display = "block";
+
     document.body.classList.add("battleActive");
     g.syncCompactBattleMode();
     cacheCards(s);
@@ -1092,6 +1093,7 @@
         if (!priorHand.has(c._lanId)) g.queueHandDraw(c, "player");
       });
     renderView();
+    showScreen("gameScreen", {passive:true});
     $("battleLog").textContent =
       view.choosing && !view.choosingSelf
         ? "相手が効果を選択しています"
@@ -1420,7 +1422,7 @@
     save();
     drawRoom();
     status("ホストの接続情報を相手へ渡し、相手の返答を読み込んでください");
-    $("lanScreen").style.display = "block";
+    showScreen("lanScreen", {passive:true});
   }
   async function acceptManual(raw) {
     var value = g.CFLanTransport.decode(raw);
@@ -1553,7 +1555,7 @@
       g.state.animating = false;
     }
     g.hideCoreScreens();
-    $("lanScreen").style.display = "block";
+    showScreen("lanScreen", {passive:true});
     $("lanBattleStatus").style.display = "none";
     $("resultModal").classList.remove("show");
     $("pickerModal").classList.remove("show");
@@ -1567,7 +1569,7 @@
     status(reason);
     drawRoom();
   }
-  function leave(goHome, goMenu) {
+  function leave(goHome, goMenu, options) {
     if (
       session &&
       !session.ended &&
@@ -1576,7 +1578,7 @@
       !g.state.gameOver &&
       !g.confirm("通信対戦から退出しますか？")
     )
-      return;
+      return false;
     if (session) {
       if (host) host.abort("ホストが部屋から退出しました");
       else send({ type: "bye" });
@@ -1605,6 +1607,7 @@
     });
     engineRpc.clear();
     session = null;
+    editingDeckFromRoom = false;
     sessionStorage.removeItem(storageKey);
     viewGeneration = 0;
     cardCache.clear();
@@ -1629,16 +1632,16 @@
     error("");
     status("接続待ち");
     drawRoom();
+    if (options && options.silent) return true;
     if (goMenu) {
-      $("lanScreen").style.display = "none";
       g.showBattleMenu();
     } else if (goHome) {
-      $("lanScreen").style.display = "none";
       base.showHome();
     } else {
       setPlayerMatchStage("deck");
-      $("lanScreen").style.display = "block";
+      showScreen("lanScreen", {passive:true});
     }
+    return true;
   }
   g.isHumanSide = function (side) {
     if (g.state && g.state.matchMode === "lan") return side === "player";
@@ -1763,7 +1766,6 @@
   };
   g.showHome = function () {
     if (session) { leave(true); return; }
-    if ($("lanScreen")) $("lanScreen").style.display = "none";
     return base.showHome();
   };
   g.gravePanelSide = function (side) {
@@ -1797,7 +1799,13 @@
     );
   };
   ui();
-  g.CFLan = { show: show, leave: leave, reconnect: reconnect };
+  g.CFLan = { show: show, leave: leave, reconnect: reconnect, beforeNavigate: function(id, options) {
+    if (id === "lanScreen" || id === "gameScreen") return true;
+    if (!session) { if(g.CFAppUI && g.CFAppUI.snapshot().current === "lanScreen") stopScan(); return true; }
+    if (options.keepPlayerSession) { stopScan(); editingDeckFromRoom = true; return true; }
+    if (editingDeckFromRoom && !options.navigation && (id === "deckLibraryScreen" || id === "deckEditorScreen")) return true;
+    return leave(false, false, {silent:true});
+  } };
   function openSharedRoomLink() {
     var linked = new URLSearchParams(g.location.hash.slice(1)).get("lan");
     if (!linked) return false;

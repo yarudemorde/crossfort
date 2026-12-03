@@ -491,7 +491,9 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
 <link rel="stylesheet" href="battle-interaction.css?v=1">
 <link rel="stylesheet" href="battle-hud.css?v=4">
 <link rel="stylesheet" href="battle-menu.css?v=1">
-<link rel="stylesheet" href="network/lan.css?v=3">
+<link rel="stylesheet" href="network/lan.css?v=4">
+<link rel="preload" as="image" href="assets/home/crossfort-castle.webp">
+<link rel="stylesheet" href="app-shell.css?v=1">
 </head>
 <body>
 
@@ -526,9 +528,7 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
 </section>
 
 <div class="homeToast" id="homeToast">準備中です</div>
-<nav class="homeNav" id="homeNav"><div class="homeNavInner">
-  <button class="navBtn active"><span>⌂</span>ホーム</button><button class="navBtn" onclick="showDeckLibrary()"><span>▥</span>デッキ</button><button class="navBtn" onclick="showDeckSelect()"><span>⚔</span>バトル</button><button class="navBtn" onclick="showCatalog()"><span>▤</span>カード</button><button class="navBtn" onclick="showComingSoon('ショップ')"><span>▣</span>ショップ</button>
-</div></nav>
+<nav class="homeNav" id="homeNav" aria-label="メインナビゲーション"><div class="homeNavInner"><button class="navBtn active" data-app-nav="home" onclick="appNav('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v11h14V10M10 21v-7h4v7"/></svg><span>ホーム</span></button><button class="navBtn" data-app-nav="deck" onclick="appNav('deck')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="13" height="17" rx="1"/><path d="M4 6H2v16h14v-1M10 7h7m-7 4h7m-7 4h4"/></svg><span>デッキ</span></button><button class="navBtn" data-app-nav="battle" onclick="appNav('battle')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h3l13 13-3 3L3 6V3Zm18 0h-3L5 16l3 3L21 6V3ZM13 18l5-5M6 13l5 5M16 16l5 5M8 16l-5 5"/></svg><span>バトル</span></button><button class="navBtn" data-app-nav="catalog" onclick="appNav('catalog')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16M3 3l9 2 9-2v16l-9 2-9-2V3Zm3 5 3 1m-3 3 3 1m6-4 3-1m-3 5 3-1"/></svg><span>カード図鑑</span></button><button class="navBtn" data-app-nav="shop" onclick="appNav('shop')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v11h16V10M3 10l2-7h14l2 7M3 10c0 3 5 3 5 0 0 3 8 3 8 0 0 3 5 3 5 0M9 21v-7h6v7"/></svg><span>ショップ</span></button></div></nav>
 
 
 <section class="eventScreen" id="season1Screen">
@@ -670,7 +670,7 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
   <div class="battleMenuShell">
     <header class="battleMenuHeader">
       <button class="battleMenuBack" onclick="showHome()" aria-label="ホームへ戻る">←</button>
-      <div><div class="battleMenuEyebrow">CROSSFORT</div><h1 id="battleMenuTitle">BATTLE</h1><p>対戦形式を選択</p></div>
+      <div><h1 id="battleMenuTitle">BATTLE</h1><p>対戦形式を選択</p></div>
     </header>
     <div class="battleModeList">
       <button class="battleModeCard playerMatchCard" data-battle-menu-mode="player" onclick="openBattleMode('player')">
@@ -1032,19 +1032,23 @@ function loadSeason1State(){
   }catch(e){return fallback;}
 }
 function persistSeason1State(){try{localStorage.setItem(SEASON1_KEY,JSON.stringify(eventSeason1));return true;}catch(e){return false;}}
-function hideSeasonScreens(){
-  closeSeasonDetails();cancelSeasonCount();
-  var ids=['season1Screen','seasonDeckScreen','seasonStoryScreen','seasonOutcomeScreen'];
-  for(var i=0;i<ids.length;i++)if($(ids[i]))$(ids[i]).style.display='none';
+var APP_SCREEN_IDS=['homeScreen','battleMenuScreen','cpuSetupScreen','startScreen','deckLibraryScreen','deckEditorScreen','catalogScreen','season1Screen','seasonDeckScreen','seasonOutcomeScreen','lanScreen','gameScreen','seasonStoryScreen'];
+function openAppScreen(id,prepare,options){
+  if(window.CFAppUI&&window.CFAppUI.ready)return window.CFAppUI.open(id,prepare,options||{});
+  if(prepare)prepare({restore:false,direction:'forward'});
+  APP_SCREEN_IDS.forEach(function(other){var el=$(other);if(el)el.style.display=other===id?(id==='gameScreen'?'grid':id==='startScreen'||id==='seasonStoryScreen'?'flex':'block'):'none';});
+  var controls=$('controls');if(controls)controls.style.display=id==='gameScreen'?'block':'none';
+  if($('homeNav'))$('homeNav').style.display=id==='homeScreen'?'block':'none';
+  return true;
 }
-function hideCoreScreens(){
-  hideBattleMenus();
-  cancelHandDraw();
-  document.body.classList.remove('battleActive');closeBattleMenu();
-  $('homeScreen').style.display='none';$('homeNav').style.display='none';
-  $('deckLibraryScreen').style.display='none';$('deckEditorScreen').style.display='none';$('catalogScreen').style.display='none';
-  $('startScreen').style.display='none';$('gameScreen').style.display='none';$('controls').style.display='none';
+function presentAppScreen(id,options){return openAppScreen(id,null,Object.assign({passive:true,key:id==='gameScreen'&&state?'gameScreen:'+state.generation:id},options||{}));}
+function appNav(name){
+  if(window.CFAppUI&&window.CFAppUI.ready){window.CFAppUI.nav(name);return;}
+  if(name==='home')showHome();else if(name==='deck')showDeckLibrary();else if(name==='battle')showBattleMenu();else if(name==='catalog')showCatalog();else showComingSoon('ショップ');
 }
+// These helpers release presentation work; openAppScreen owns visibility.
+function hideSeasonScreens(){closeSeasonDetails();cancelSeasonCount();}
+function hideCoreScreens(){cancelHandDraw();document.body.classList.remove('battleActive');closeBattleMenu();}
 function clearSeasonBattleTheme(){
   document.body.classList.remove('seasonBattle','bossBattle','battleActive');closeBattleMenu();
   if($('eventBattleBadge'))$('eventBattleBadge').classList.remove('show');
@@ -1067,15 +1071,16 @@ function seasonProgressHtml(){
   }
   return html;
 }
-function showSeason1Hub(){
+function showSeason1Hub(routeOptions){
+  return openAppScreen('season1Screen',function(route){
   hideCoreScreens();hideSeasonScreens();clearSeasonBattleTheme();
-  $('season1Screen').style.display='block';$('seasonProgress').innerHTML=seasonProgressHtml();
+  $('seasonProgress').innerHTML=seasonProgressHtml();
   $('eventClearBadge').classList.toggle('show',!!eventSeason1.cleared);
   $('seasonHubHint').textContent='';
   var main=$('seasonMainButton'),reset=$('seasonResetButton');
   if(eventSeason1.started){main.textContent='続きから';main.onclick=resumeSeason1;reset.style.display='block';}
   else{main.textContent=eventSeason1.cleared?'もう一度挑戦':'イベント開始';main.onclick=beginSeason1;reset.style.display='none';}
-  window.scrollTo(0,0);
+  },routeOptions||{});
 }
 function beginSeason1(){
   eventSeason1={started:true,cleared:eventSeason1.cleared,currentStage:0,selectedDeckId:'',currentHp:20,maxHp:20,pendingScene:'prologue'};
@@ -1096,10 +1101,12 @@ function resumeSeason1(){
   if(eventSeason1.currentStage<1){showSeason1DeckSelect();return;}
   startSeason1Battle(eventSeason1.currentStage);
 }
-function openSeasonStory(key){
+function openSeasonStory(key){if(!SEASON1_STORIES[key])return;
+  return openAppScreen('seasonStoryScreen',function(route){
   var story=SEASON1_STORIES[key];if(!story)return;
   currentSeasonStory=key;currentSeasonStoryPage=0;
-  hideCoreScreens();hideSeasonScreens();$('seasonStoryScreen').style.display='flex';renderSeasonStory();
+  hideCoreScreens();hideSeasonScreens();renderSeasonStory();
+  },{key:'seasonStoryScreen:'+key,passive:true});
 }
 function renderSeasonStory(){
   var story=SEASON1_STORIES[currentSeasonStory];if(!story)return;
@@ -1116,10 +1123,12 @@ function advanceSeasonStory(){
   else if(completed==='before3'){eventSeason1.pendingScene='';persistSeason1State();startSeason1Battle(3);}
   else if(completed==='ending')completeSeason1();
 }
-function showSeason1DeckSelect(){
-  hideCoreScreens();hideSeasonScreens();$('seasonDeckScreen').style.display='block';
+function showSeason1DeckSelect(routeOptions){
+  return openAppScreen('seasonDeckScreen',function(route){
+  hideCoreScreens();hideSeasonScreens();
   eventDeckDraft=eventSeason1.selectedDeckId&&getSavedDeck(eventSeason1.selectedDeckId)?eventSeason1.selectedDeckId:'';
-  renderSeason1DeckChoices();window.scrollTo(0,0);
+  renderSeason1DeckChoices();
+  },routeOptions||{});
 }
 function renderSeason1DeckChoices(){
   var root=$('seasonDeckList'),html='';
@@ -1188,9 +1197,10 @@ function completeSeason1(){
 function cancelSeasonCount(){if(seasonCountFrame&&typeof cancelAnimationFrame==='function')cancelAnimationFrame(seasonCountFrame);seasonCountFrame=0;}
 function closeSeasonDetails(){var d=$('seasonDetails');if(d&&d.open)d.close();}
 function showSeason1Outcome(type){
+  return openAppScreen('seasonOutcomeScreen',function(route){
   hideCoreScreens();hideSeasonScreens();clearSeasonBattleTheme();
   var failed=type==='failed',panel=$('eventOutcomePanel'),run=seasonScores.last||{total:0,battles:[],clearBonus:0};panel.classList.toggle('failed',failed);
-  $('seasonOutcomeScreen').style.display='block';
+
   $('eventOutcomeKicker').textContent=failed?'MISSION FAILED':'SEASON CLEAR';
   $('eventOutcomeText').textContent=failed?'火は消えかけている。王都は、まだ遠い。':'夜はまだ明けない。それでも、歩みは止まらない。';
   $('seasonRank').textContent=failed?'FAILED ／ 第'+eventSeason1.currentStage+'戦':run.rank?'RANK '+run.rank.rank+' — '+run.rank.title:'戦績未計測';
@@ -1199,7 +1209,7 @@ function showSeason1Outcome(type){
   $('seasonBestScore').textContent='BEST CLEAR '+(seasonScores.best?seasonScores.best.total.toLocaleString()+' PTS':'—')+' ／ 挑戦 '+seasonScores.attempts+' · CLEAR '+seasonScores.clears;
   var total=$('seasonTotalScore'),value=run.total;total.textContent=value.toLocaleString();
   if(!seasonAnimatedRuns.has(run.id)&&typeof matchMedia==='function'&&!matchMedia('(prefers-reduced-motion: reduce)').matches){seasonAnimatedRuns.add(run.id);var start=null;total.textContent='0';var tick=function(now){if(start===null)start=now;var progress=Math.min(1,(now-start)/700);total.textContent=Math.floor(value*(1-Math.pow(1-progress,3))).toLocaleString();seasonCountFrame=progress<1?requestAnimationFrame(tick):0;};seasonCountFrame=requestAnimationFrame(tick);}
-  window.scrollTo(0,0);
+  },{refresh:true,passive:true});
 }
 function openSeasonDetails(index){
   var run=seasonScores.last;if(!run)return;
@@ -1266,23 +1276,20 @@ function saveProfile(){
   if(!persistPlayerProfile()){$('profileError').textContent='この端末に保存できませんでした';return;}
   renderHomeProfile();closeProfileEditor();
 }
-function showHome(){
-  hideBattleMenus();
+function showHome(routeOptions){
+  return openAppScreen('homeScreen',function(route){
   cancelHandDraw();
   hideSeasonScreens();clearSeasonBattleTheme();
   renderHomeProfile();renderSeason1Banner();
-  $('homeScreen').style.display='block'; $('homeNav').style.display='block';
-  $('deckLibraryScreen').style.display='none';$('deckEditorScreen').style.display='none';$('catalogScreen').style.display='none'; $('startScreen').style.display='none'; $('gameScreen').style.display='none'; $('controls').style.display='none';
+  },routeOptions||{});
 }
 // Menu routes are presentation state, separate from cpu/local/lan battle rules.
 var battleMenuMode='custom',cpuMatchDeckSelection='starter:青';
 var CPU_MATCH_COLORS=['緑','白','赤','青','黒','黄'];
-function hideBattleMenus(){
-  ['battleMenuScreen','cpuSetupScreen'].forEach(function(id){var node=$(id);if(node)node.style.display='none';});
-}
-function showBattleMenu(){
+function showBattleMenu(routeOptions){
+  return openAppScreen('battleMenuScreen',function(route){
   hideCoreScreens();hideSeasonScreens();clearSeasonBattleTheme();
-  $('battleMenuScreen').style.display='block';window.scrollTo(0,0);
+  },routeOptions||{});
 }
 function showDeckSelect(){showBattleMenu();}
 function openBattleMode(mode){
@@ -1299,9 +1306,11 @@ function renderCpuMatchDecks(){
   if(savedId&&!getSavedDeck(savedId))cpuMatchDeckSelection='starter:青';
   select.value=cpuMatchDeckSelection;
 }
-function showCpuMatch(){
+function showCpuMatch(routeOptions){
+  return openAppScreen('cpuSetupScreen',function(route){
   hideCoreScreens();hideSeasonScreens();clearSeasonBattleTheme();battleMenuMode='cpu';
-  renderCpuMatchDecks();$('cpuMatchError').textContent='';$('cpuSetupScreen').style.display='block';window.scrollTo(0,0);
+  renderCpuMatchDecks();$('cpuMatchError').textContent='';
+  },routeOptions||{});
 }
 function beginCpuMatch(){
   var value=$('cpuMatchDeck').value||cpuMatchDeckSelection,id='',color='';
@@ -1316,21 +1325,24 @@ function beginCpuMatch(){
     $('cpuMatchError').textContent=$('startError').textContent;
   }
 }
-function showCustomMatch(){
+function showCustomMatch(routeOptions){
+  return openAppScreen('startScreen',function(route){
   hideCoreScreens();battleMenuMode='custom';$('startError').textContent='';$('startError').style.display='none';
   hideSeasonScreens();clearSeasonBattleTheme();
-  $('homeScreen').style.display='none'; $('homeNav').style.display='none';
-  $('deckLibraryScreen').style.display='none';$('deckEditorScreen').style.display='none';$('catalogScreen').style.display='none'; $('gameScreen').style.display='none'; $('controls').style.display='none'; $('startScreen').style.display='flex';
+
+
   renderSavedDeckSelectors();
+  },routeOptions||{});
 }
-function showCatalog(){
-  hideBattleMenus();
+function showCatalog(routeOptions){
+  return openAppScreen('catalogScreen',function(route){
   hideSeasonScreens();clearSeasonBattleTheme();
-  $('homeScreen').style.display='none'; $('homeNav').style.display='none'; $('deckLibraryScreen').style.display='none';$('deckEditorScreen').style.display='none';$('startScreen').style.display='none';
-  $('gameScreen').style.display='none'; $('controls').style.display='none'; $('catalogScreen').style.display='block';
-  catalogColor='緑';
-  catalogTypeFilter='all';catalogSetFilter='all';$('catalogTypeFilter').value='all';populateSetFilter('catalogSetFilter','all');
-  renderCatalog();window.scrollTo(0,0);
+
+
+  if(!route.restore)catalogColor='緑';
+  if(!route.restore){catalogTypeFilter='all';catalogSetFilter='all';$('catalogTypeFilter').value='all';populateSetFilter('catalogSetFilter','all');}
+  renderCatalog();
+  },routeOptions||{});
 }
 function loadSavedDecks(){
   try{var raw=JSON.parse(localStorage.getItem('crossfort_decks_v1')||'[]');return Array.isArray(raw)?raw:[];}catch(e){return [];}
@@ -1343,11 +1355,12 @@ function cardTemplateByName(name){
   for(var color in CARD_POOLS){var pool=CARD_POOLS[color];for(var i=0;i<pool.length;i++)if(pool[i][0]===name)return {row:pool[i],color:color};}
   return null;
 }
-function showDeckLibrary(){
-  hideBattleMenus();
+function showDeckLibrary(routeOptions){
+  return openAppScreen('deckLibraryScreen',function(route){
   hideSeasonScreens();clearSeasonBattleTheme();
-  $('homeScreen').style.display='none';$('homeNav').style.display='none';$('catalogScreen').style.display='none';$('deckEditorScreen').style.display='none';$('startScreen').style.display='none';$('gameScreen').style.display='none';$('controls').style.display='none';
-  $('deckLibraryScreen').style.display='block';renderDeckLibrary();window.scrollTo(0,0);
+
+  renderDeckLibrary();
+  },routeOptions||{});
 }
 function renderDeckLibrary(){
   var root=$('savedDeckList');root.innerHTML='';
@@ -1424,12 +1437,15 @@ function importDeckCode(){
     refreshProfileUnlocks();renderDeckLibrary();status.classList.add('success');status.textContent='「'+deck.name+'」を追加しました ／ 作者: '+deck.author;$('deckImportConfirm').disabled=true;
   }catch(e){status.classList.remove('success');status.textContent=e.message||String(e);}
 }
-function showDeckEditor(id){
+function showDeckEditor(id,routeOptions){
+  return openAppScreen('deckEditorScreen',function(route){
+  if(route.restore&&editingDeckId===(id||''))return;
   var deck=id?getSavedDeck(id):null;editingDeckId=deck?deck.id:'';editorColors=deck?(deck.colors||[]).slice(0,2):[];editorCounts={};
   if(deck)for(var name in deck.cards)if(deck.cards[name]>0){var resolvedName=CARD_NAME_ALIASES[name]||name;editorCounts[resolvedName]=Math.min(4,(editorCounts[resolvedName]||0)+deck.cards[name]);}
   editorTypeFilter='all';editorSetFilter='all';editorViewFilter='all';editorKeywordFilter='all';editorSearch='';editorRows.clear();$('deckEditList').innerHTML='';
   $('editorSearch').value='';$('editorTypeFilter').value='all';$('deckAnalysis').open=false;populateSetFilter('editorSetFilter','all');populateEditorKeywordFilter();
-  $('deckLibraryScreen').style.display='none';$('deckEditorScreen').style.display='block';$('deckEditorTitle').textContent=deck?'デッキ編集':'デッキ作成';$('deckNameInput').value=deck?deck.name:'デッキ'+(savedDecks.length+1);$('deckEditorError').textContent='';renderDeckEditor();window.scrollTo(0,0);
+  $('deckEditorTitle').textContent=deck?'デッキ編集':'デッキ作成';$('deckNameInput').value=deck?deck.name:'デッキ'+(savedDecks.length+1);$('deckEditorError').textContent='';renderDeckEditor();
+  },Object.assign({key:'deckEditorScreen:'+(id||'new')},routeOptions||{}));
 }
 function populateSetFilter(id,selected){
   var select=$(id),options=['<option value="all">すべて</option>'],sets=typeof CARD_SETS==='undefined'?{}:CARD_SETS,codes={};
@@ -1627,7 +1643,9 @@ function selectCatalogColor(color){
   catalogColor=color;renderCatalog();window.scrollTo(0,0);
 }
 function renderCatalog(){
-  var pool=CARD_POOLS[catalogColor]||[],root=$('catalogGrid'),tabs=document.querySelectorAll('[data-catalog-color]');
+  var root=$('catalogGrid'),viewKey=[catalogColor,catalogTypeFilter,catalogSetFilter].join('|');
+  if(root._catalogViewKey===viewKey&&root.children.length)return;root._catalogViewKey=viewKey;
+  var pool=CARD_POOLS[catalogColor]||[],tabs=document.querySelectorAll('[data-catalog-color]');
   var cards=pool.map(function(row){return cloneCard(row,catalogColor);}).filter(function(card){return matchesCardFilters(card,catalogTypeFilter,catalogSetFilter);}).sort(cardCostOrder);
   $('catalogCount').textContent=catalogColor+'のカード '+cards.length+'枚表示 ／ 全'+pool.length+'枚';root.innerHTML='';
   for(var i=0;i<tabs.length;i++){
@@ -1805,7 +1823,7 @@ function startGame(color,opponentColor,mode,playerDeckId,enemyDeckId,firstChoice
     var playerCards=playerDefinition?buildSavedDeck(playerDefinition):buildDeck(color);
     var enemyCards=gameOptions.enemyCards?shuffle(gameOptions.enemyCards.slice()):(enemyDefinition?buildSavedDeck(enemyDefinition):buildDeck(opponentColor));
     if(playerDefinition&&playerCards.length!==40)throw new Error('プレイヤー1の登録デッキが40枚ではありません');if(enemyDefinition&&enemyCards.length!==40)throw new Error('相手の登録デッキが40枚ではありません');
-    hideBattleMenus();cancelBattleRequests(state);
+    cancelBattleRequests(state);
     state={
       generation:++battleGenerationCounter,
       turn:1,maxMana:1,mana:1,enemyMaxMana:1,enemyMana:1,
@@ -1825,15 +1843,15 @@ function startGame(color,opponentColor,mode,playerDeckId,enemyDeckId,firstChoice
     if(state.eventMode)state.battleStats=newBattleStats(state.playerLife,firstSide==='player');
     for(var i=0;i<5;i++){ drawCard('player',{animate:false}); drawCard('enemy',{animate:false}); }
     hideSeasonScreens();
-    $('startScreen').style.display='none';$('homeScreen').style.display='none';$('homeNav').style.display='none';
-    $('deckLibraryScreen').style.display='none';$('deckEditorScreen').style.display='none';$('catalogScreen').style.display='none';
-    closeBattleMenu();$('gameScreen').style.display='grid';$('controls').style.display='block';document.body.classList.add('battleActive');
+
+
+    closeBattleMenu();document.body.classList.add('battleActive');
     syncCompactBattleMode();
     $('resultModal').classList.remove('show');
     document.body.classList.toggle('seasonBattle',state.eventMode);document.body.classList.toggle('bossBattle',state.eventBoss);
     $('eventBattleBadge').classList.toggle('show',state.eventMode);$('eventBattleBadge').textContent=state.eventMode?'SEASON 1 ／ '+SEASON1_STAGES[state.eventStage].label:'';
     logMsg((playerDefinition?playerDefinition.name:color+'デッキ')+' VS '+state.enemyLabel+' ／ '+sideLabel(firstSide)+'が先攻');
-    render();
+    render();presentAppScreen('gameScreen',{passive:true});
     if(firstSide==='enemy'&&mode==='cpu'){var generation=state.generation;setTimeout(function(){if(state&&state.generation===generation&&!state.gameOver)cpuTurn();},550);}
   }catch(e){
     var box=$('startError');
@@ -2203,11 +2221,12 @@ function battleScrollTop(){
   return root?root.scrollTop:(window.pageYOffset||0);
 }
 function renderStableBattle(){
-  var top=battleScrollTop();
+  var battle=state,generation=state&&state.generation,top=battleScrollTop();
   render();
   var root=document.scrollingElement||document.documentElement;
   if(root)root.scrollTop=top;
   requestAnimationFrame(function(){
+    if(state!==battle||!state||state.generation!==generation||(window.CFAppUI&&window.CFAppUI.snapshot().current!=='gameScreen'))return;
     var current=battleScrollTop();
     if(Math.abs(current-top)>1)window.scrollTo(0,top);
   });
@@ -4549,13 +4568,14 @@ window.addEventListener('unhandledrejection',function(event){
 renderHomeProfile();renderSeason1Banner();
 </script>
 <script src="network/config.js?v=2"></script>
-<script src="network/version.js?v=9"></script>
+<script src="network/version.js?v=10"></script>
 <script src="network/core.js?v=5"></script>
 <script src="network/engine.js?v=6"></script>
 <script src="network/session.js?v=2"></script>
 <script src="network/vendor/rtc.js?v=2"></script>
 <script src="network/transport.js?v=2"></script>
-<script src="network/lan.js?v=7"></script>
+<script src="network/lan.js?v=8"></script>
+<script src="assets/ui/app-shell.js?v=1"></script>
 </body>
 </html>
 

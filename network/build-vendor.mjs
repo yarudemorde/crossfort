@@ -12,6 +12,7 @@ await build({
   legalComments: "linked",
 });
 const files = [
+  "assets/ui/app-shell.js",
   "data/cards.js",
   "data/card-rules.js",
   "network/core.js",
