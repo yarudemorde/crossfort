@@ -5,7 +5,7 @@
   var menus=['homeScreen','battleMenuScreen','cpuSetupScreen','startScreen','deckLibraryScreen','deckEditorScreen','catalogScreen','season1Screen','seasonDeckScreen','seasonOutcomeScreen','lanScreen'];
   var all=menus.concat(['gameScreen','seasonStoryScreen']),nodes={},history=[],scrolls=new Map(),current=null,from=null,to=null,direction='forward',busy=false,pending=null,finishMotion=null,intent=null,ready=false;
   var shell=document.createElement('div');shell.id='appShell';
-  shell.innerHTML='<div id="appBackdrop" aria-hidden="true"></div><div id="appFrame" aria-hidden="true"></div><main id="appContent"></main><div id="appBattleVeil" aria-hidden="true"></div>';
+  shell.innerHTML='<div id="appBackdrop" aria-hidden="true"></div><main id="appContent"></main><div id="appBattleVeil" aria-hidden="true"></div>';
   document.body.appendChild(shell);var content=document.getElementById('appContent'),nav=document.getElementById('homeNav'),veil=document.getElementById('appBattleVeil');
   var initial=all.find(function(id){var el=document.getElementById(id);return el&&getComputedStyle(el).display!=='none';})||'homeScreen';
   // A dedicated full-screen scene takes precedence over an initial home fallback.
@@ -18,8 +18,14 @@
   function display(id){return id==='gameScreen'?'grid':id==='seasonStoryScreen'||id==='startScreen'?'flex':'block';}
   function category(id){if(id==='homeScreen')return 'home';if(id==='deckLibraryScreen'||id==='deckEditorScreen')return 'deck';if(id==='catalogScreen')return 'catalog';return 'battle';}
   function updateChrome(id){
-    var menu=menus.indexOf(id)>=0;document.body.classList.toggle('appMenuMode',menu);document.body.classList.toggle('appSceneMode',!menu);
-    content.hidden=!menu;nav.style.display=menu?'block':'none';
+    var menu = menus.indexOf(id) >= 0;
+    var showNav = menu && id !== 'catalogScreen';
+    document.body.classList.toggle('appMenuMode', menu);
+    document.body.classList.toggle('appSceneMode', !menu);
+    document.body.classList.toggle('appNavVisible', showNav);
+    content.hidden = !menu;
+    nav.hidden = !showNav;
+    nav.style.display = '';
     nav.querySelectorAll('[data-app-nav]').forEach(function(button){var selected=button.getAttribute('data-app-nav')===category(id);button.classList.toggle('active',selected);if(selected)button.setAttribute('aria-current','page');else button.removeAttribute('aria-current');});
   }
   function flush(){if(!pending)return;var next=pending;pending=null;queueMicrotask(function(){open(next.id,next.prepare,next.options);});}

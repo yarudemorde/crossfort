@@ -1,18 +1,78 @@
-:root{--app-frame-width:1080px;--app-content-width:1000px;--app-edge:10px;--app-nav-height:65px;--app-top:calc(env(safe-area-inset-top) + 22px);--app-bottom:calc(env(safe-area-inset-bottom) + 88px);--app-bg-opacity:.28}
-#appBackdrop,#appFrame,#appBattleVeil{position:fixed;pointer-events:none}#appBackdrop{inset:0;background:#060b11;z-index:0}#appBackdrop::before{content:"";position:absolute;inset:0;background:url('assets/home/crossfort-castle.webp') center 42%/cover no-repeat;opacity:var(--app-bg-opacity);image-rendering:pixelated}#appBackdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#060c151a,#070b1240)}
-#appFrame{inset:calc(env(safe-area-inset-top) + var(--app-edge)) max(var(--app-edge),calc((100vw - var(--app-frame-width))/2)) calc(env(safe-area-inset-bottom) + var(--app-edge));border:1px solid #8f9ba775;border-radius:8px;box-shadow:inset 0 0 0 2px #05080b99,0 0 0 1px #030609;z-index:65}#appFrame::before,#appFrame::after{content:"";position:absolute;width:16px;height:16px;border-color:#bec8d1;border-style:solid;opacity:.7;pointer-events:none}#appFrame::before{left:3px;top:3px;border-width:1px 0 0 1px}#appFrame::after{right:3px;bottom:3px;border-width:0 1px 1px 0}
+:root {
+  --app-content-width: 1000px;
+  --app-nav-height: 70px;
+  --app-top: calc(env(safe-area-inset-top) + 22px);
+  --app-bottom: calc(env(safe-area-inset-bottom) + 16px);
+  --app-bg-opacity: .28;
+}
+#appBackdrop,#appBattleVeil{position:fixed;pointer-events:none}#appBackdrop{inset:0;background:#060b11;z-index:0}#appBackdrop::before{content:"";position:absolute;inset:0;background:url('assets/home/crossfort-castle.webp') center 42%/cover no-repeat;opacity:var(--app-bg-opacity);image-rendering:pixelated}#appBackdrop::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#060c151a,#070b1240)}
 #appContent{width:min(var(--app-content-width),100%);margin:0 auto;padding:var(--app-top) 24px var(--app-bottom);min-height:100vh;min-height:100dvh;position:relative;isolation:isolate;z-index:1}#appContent[hidden]{display:none}#appContent[data-transitioning]{pointer-events:none}#appContent>.appPage{min-height:0!important;width:100%;padding:0!important;margin:0!important;background:none!important;box-sizing:border-box}#appContent>.appPage::after{background:none!important}#appContent .homeShell,#appContent .deckManagerShell,#appContent .catalogShell,#appContent .eventShell,#appContent .battleMenuShell,#appContent .lanShell{width:100%;max-width:none;margin:0;padding:0}#appContent .startCard{width:100%;max-width:none;margin:0;padding:0;border:0;border-radius:0;background:none;box-shadow:none}#appContent .startCard::before{display:none}#appContent #battleMenuScreen::after{display:none}#appContent .battleMenuHeader{margin-top:0}#appContent .deckEditorHeader{top:calc(env(safe-area-inset-top) + 12px)}
-.appMenuMode{background:#060b11}.appMenuMode #appBackdrop,.appMenuMode #appFrame{display:block}.appSceneMode #appBackdrop,.appSceneMode #appFrame,.appSceneMode #homeNav{display:none!important}
-#appShell #homeNav{display:block;position:fixed;left:max(var(--app-edge),calc((100vw - var(--app-frame-width))/2));right:max(var(--app-edge),calc((100vw - var(--app-frame-width))/2));bottom:calc(env(safe-area-inset-bottom) + var(--app-edge));width:auto;padding:0;border:0;border-top:1px solid #8c9aa75e;border-radius:0 0 7px 7px;background:linear-gradient(#151d26f5,#090e15fa);z-index:64;box-shadow:0 -10px 25px #050a1022}.appMenuMode #homeNav{display:block!important}#appShell .homeNavInner{max-width:none;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:var(--app-nav-height);margin:0;padding:3px 8px}#appShell .navBtn{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;min-width:0;min-height:48px;background:none;border:0;border-radius:4px;font-size:10px;font-weight:500;color:#87939f;padding:5px 0;line-height:1.2;transition:background 100ms,color 100ms,transform 100ms}#appShell .navBtn svg{display:block;width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}#appShell .navBtn.active{color:#e5e9ec;background:#b8c6d010;text-shadow:0 0 8px #b7cbd03b}#appShell .navBtn:focus-visible{outline:1px solid #cad3db;outline-offset:-3px}
+.appMenuMode { background: #060b11; }
+.appSceneMode #appBackdrop { display: none; }
+.appNavVisible #appContent { padding-bottom: calc(var(--app-bottom) + var(--app-nav-height)); }
+html:has(.appNavVisible) { scroll-padding-bottom: calc(var(--app-nav-height) + env(safe-area-inset-bottom) + 12px); }
+
+/* Screen regions receive programmatic focus on navigation. Interactive controls keep their own focus indicators. */
+#appContent > .appPage:focus { outline: none; }
+
+#appShell #homeNav {
+  position: fixed;
+  inset: auto 0 0;
+  width: auto;
+  max-width: none;
+  padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+  transform: none;
+  border: 0;
+  box-shadow: 0 -1px #777e86, 0 -5px 18px #0005;
+  background: linear-gradient(#202327, #101215);
+  z-index: 64;
+}
+#appShell #homeNav[hidden] { display: none; }
+#appShell .homeNavInner {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  width: min(var(--app-content-width), 100%);
+  height: var(--app-nav-height);
+  margin: 0 auto;
+  padding: 3px 5px;
+}
+#appShell .navBtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 4px 0;
+  color: #b9b9b8;
+  background: transparent;
+  border: 0;
+  border-radius: 4px;
+  transition: background 100ms, color 100ms, transform 100ms;
+}
+#appShell .navBtn img {
+  display: block;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  opacity: .78;
+  pointer-events: none;
+}
+#appShell .navBtn > span { font-size: 10px; line-height: 1.2; white-space: nowrap; }
+#appShell .navBtn.active { color: #f0eeea; background: #e9e6dc12; }
+#appShell .navBtn.active img { opacity: 1; }
+#appShell .navBtn:focus-visible { outline: 1px solid #d4d0c8; outline-offset: -3px; }
+html[data-view-mode="mobile"] { --app-content-width: 430px; }
+html[data-view-mode="mobile"] #appShell #homeNav {
+  left: max(0px, calc((100% - var(--app-content-width)) / 2));
+  right: max(0px, calc((100% - var(--app-content-width)) / 2));
+}
 #appBattleVeil{display:none;inset:0;background:#02060a;z-index:200}
 .appMenuMode #appContent button{transition:transform 100ms ease,filter 100ms ease}.appMenuMode #appContent button:active:not(:disabled),#appShell .navBtn:active{transform:scale(.985);filter:brightness(1.12)}
 .modal.show,.detailOverlay.show,.lanScanModal.show{animation:appModalFade 120ms ease-out}.modal.show>.modalBox,.detailOverlay.show>.detailCard,.lanScanModal.show>.lanScanPanel,dialog[open]{animation:appModalScale 120ms ease-out}@keyframes appModalFade{from{opacity:0}to{opacity:1}}@keyframes appModalScale{from{transform:scale(.98)}to{transform:scale(1)}}
-@media(max-width:430px){:root{--app-edge:7px}#appContent{padding-left:18px;padding-right:18px}#appContent .battleModeCard{padding-left:14px;padding-right:14px;gap:8px}#appContent .battleModeIcon{flex-basis:25px;width:25px}#appContent .battleModeCopy{padding-left:9px}#appContent .battleModeCopy strong{font-size:clamp(15px,4.15vw,18px)}#appContent .battleModeCopy>span{font-size:clamp(10px,2.8vw,12px)}#appContent .battleModeArrow{font-size:28px}}
+@media(max-width:430px){#appContent{padding-left:18px;padding-right:18px}#appContent .battleModeCard{padding-left:14px;padding-right:14px;gap:8px}#appContent .battleModeIcon{flex-basis:25px;width:25px}#appContent .battleModeCopy{padding-left:9px}#appContent .battleModeCopy strong{font-size:clamp(15px,4.15vw,18px)}#appContent .battleModeCopy>span{font-size:clamp(10px,2.8vw,12px)}#appContent .battleModeArrow{font-size:28px}}
 @media(prefers-reduced-motion:reduce){.modal.show,.detailOverlay.show,.modal.show>.modalBox,.detailOverlay.show>.detailCard,.lanScanModal.show>.lanScanPanel,dialog[open]{animation:none}#appShell .navBtn,.appMenuMode #appContent button{transition:none}}
 
-#appShell .navBtn>span{font-size:10px;line-height:1.2;display:block;white-space:nowrap}
 
 dialog[open]{animation:appModalFade 120ms ease-out,appModalScale 120ms ease-out}
 @media(prefers-reduced-motion:reduce){.lanScanModal.show,.lanScanModal.show>.lanScanPanel,dialog[open]{animation:none}}
-#appShell #homeNav{transform:none;max-width:none}
-html[data-view-mode="mobile"]{--app-frame-width:430px;--app-content-width:430px}

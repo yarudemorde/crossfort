@@ -493,7 +493,7 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
 <link rel="stylesheet" href="battle-menu.css?v=1">
 <link rel="stylesheet" href="network/lan.css?v=4">
 <link rel="preload" as="image" href="assets/home/crossfort-castle.webp">
-<link rel="stylesheet" href="app-shell.css?v=1">
+<link rel="stylesheet" href="app-shell.css?v=2">
 </head>
 <body>
 
@@ -528,7 +528,25 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
 </section>
 
 <div class="homeToast" id="homeToast">準備中です</div>
-<nav class="homeNav" id="homeNav" aria-label="メインナビゲーション"><div class="homeNavInner"><button class="navBtn active" data-app-nav="home" onclick="appNav('home')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-8 9 8M5 10v11h14V10M10 21v-7h4v7"/></svg><span>ホーム</span></button><button class="navBtn" data-app-nav="deck" onclick="appNav('deck')"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="13" height="17" rx="1"/><path d="M4 6H2v16h14v-1M10 7h7m-7 4h7m-7 4h4"/></svg><span>デッキ</span></button><button class="navBtn" data-app-nav="battle" onclick="appNav('battle')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 3h3l13 13-3 3L3 6V3Zm18 0h-3L5 16l3 3L21 6V3ZM13 18l5-5M6 13l5 5M16 16l5 5M8 16l-5 5"/></svg><span>バトル</span></button><button class="navBtn" data-app-nav="catalog" onclick="appNav('catalog')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v16M3 3l9 2 9-2v16l-9 2-9-2V3Zm3 5 3 1m-3 3 3 1m6-4 3-1m-3 5 3-1"/></svg><span>カード図鑑</span></button><button class="navBtn" data-app-nav="shop" onclick="appNav('shop')"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10v11h16V10M3 10l2-7h14l2 7M3 10c0 3 5 3 5 0 0 3 8 3 8 0 0 3 5 3 5 0M9 21v-7h6v7"/></svg><span>ショップ</span></button></div></nav>
+<nav class="homeNav" id="homeNav" aria-label="メインナビゲーション">
+  <div class="homeNavInner">
+    <button class="navBtn active" data-app-nav="home" onclick="appNav('home')">
+      <img src="assets/ui/nav/home.webp" width="34" height="34" alt=""><span>ホーム</span>
+    </button>
+    <button class="navBtn" data-app-nav="deck" onclick="appNav('deck')">
+      <img src="assets/ui/nav/deck.webp" width="34" height="34" alt=""><span>デッキ</span>
+    </button>
+    <button class="navBtn" data-app-nav="battle" onclick="appNav('battle')">
+      <img src="assets/ui/nav/battle.webp" width="34" height="34" alt=""><span>バトル</span>
+    </button>
+    <button class="navBtn" data-app-nav="catalog" onclick="appNav('catalog')">
+      <img src="assets/ui/nav/catalog.webp" width="34" height="34" alt=""><span>カード図鑑</span>
+    </button>
+    <button class="navBtn" data-app-nav="shop" onclick="appNav('shop')">
+      <img src="assets/ui/nav/shop.webp" width="34" height="34" alt=""><span>ショップ</span>
+    </button>
+  </div>
+</nav>
 
 
 <section class="eventScreen" id="season1Screen">
@@ -4568,14 +4586,14 @@ window.addEventListener('unhandledrejection',function(event){
 renderHomeProfile();renderSeason1Banner();
 </script>
 <script src="network/config.js?v=2"></script>
-<script src="network/version.js?v=10"></script>
+<script src="network/version.js?v=11"></script>
 <script src="network/core.js?v=5"></script>
 <script src="network/engine.js?v=6"></script>
 <script src="network/session.js?v=2"></script>
 <script src="network/vendor/rtc.js?v=2"></script>
 <script src="network/transport.js?v=2"></script>
 <script src="network/lan.js?v=8"></script>
-<script src="assets/ui/app-shell.js?v=1"></script>
+<script src="assets/ui/app-shell.js?v=2"></script>
 </body>
 </html>
 
