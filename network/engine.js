@@ -20,6 +20,7 @@
       pending = null,
       winner = null,
       queued = false,
+      draggedPlacement = false,
       replayInputs = [],
       gateWaiters = [];
     [
@@ -32,6 +33,8 @@
       "wait",
       "showSpellCast",
       "animateHandPlacement",
+      "animatePlacementLanding",
+      "cueCardEffect",
       "animateCard",
       "animateReserveResource",
       "useReserveResource",
@@ -283,17 +286,34 @@
         : originals.showSpellCast(card, side, options);
     };
     g.animateHandPlacement = function (side, lane, card) {
+      var dragged = draggedPlacement;
+      draggedPlacement = false;
       reveal(card);
       visual("place", {
         side: side,
         lane: lane,
         card: Core.cardCopy(card, side),
+        dragged: dragged,
       });
-      return replaying
+      return replaying || dragged
         ? Promise.resolve()
         : arguments[3]
           ? originals.animateHandPlacement.apply(g, arguments)
           : g.wait(g.placementMotionReduced() ? 0 : 300);
+    };
+    g.animatePlacementLanding = function (side, lane, card) {
+      if (replaying) return Promise.resolve();
+      publish();
+      visual("land", { side: side, lane: lane, zone: card.type === "ランドマーク" ? "landmark" : "unit" });
+      return originals.animatePlacementLanding.apply(g, arguments);
+    };
+    g.cueCardEffect = async function (card, side, lane) {
+      if (replaying) return;
+      var location = g.effectSourceLocation(card, side, lane);
+      if (!location) return;
+      publish();
+      visual("effect", { side: side, lane: location.lane, zone: location.zone, fallen: !!location.fallen });
+      await g.wait(120);
     };
     g.animateCard = function (side, lane) {
       visual("attack", { side: side, lane: lane });
@@ -475,6 +495,7 @@
         if (command.kind === "play") {
           g.state.selectedCard = command.handIndex;
           g.state.selectedSlot = p.lane == null ? -1 : p.lane;
+          draggedPlacement = p.dragged === true;
           await originals.playSelectedCard(p.mode);
         } else if (command.kind === "attack")
           await originals.attack(command.side, p.lane);
@@ -488,6 +509,7 @@
           throw e;
         }
       } finally {
+        draggedPlacement = false;
         running = false;
         if (g.state) {
           g.state.selectedCard = -1;

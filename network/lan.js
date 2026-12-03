@@ -1119,6 +1119,7 @@
     }
   }
   function beginRecovery() {
+    g.cancelHandDrag();g.clearEffectCues();
     recovery.begin(Date.now());
     session.pausedAt = recovery.pausedAt;
     save();
@@ -1329,7 +1330,9 @@
       return;
     var own = session.role === "host" ? "player" : "enemy",
       side = event.side === own ? "player" : "enemy";
-    if (event.kind === "attack") g.animateCard(side, event.lane);
+    if (event.kind === "effect") g.showEffectSourceCue({ side: side, lane: event.lane, zone: event.zone, fallen: event.fallen });
+    else if (event.kind === "land") g.animatePlacementLanding(side, event.lane, { type: event.zone === "landmark" ? "ランドマーク" : "ユニット" });
+    else if (event.kind === "attack") g.animateCard(side, event.lane);
     else if (event.kind === "reserve")
       g.animateReserveResource(side, event.previousMana).catch(function (e) { if (e !== g.staleBattle) console.error(e); });
     else if (event.kind === "destroy") g.showDestroy(side, event.lane);
@@ -1351,6 +1354,7 @@
     else if (event.kind === "place") {
       var origin = flightOrigins.get(event.card._lanId);
       flightOrigins.delete(event.card._lanId);
+      if (event.dragged || (origin && origin.dragged)) return;
       if (!origin && side === "enemy") {
         var rect = $("enemyHandCount").getBoundingClientRect(),
           ghost = document.createElement("div");
@@ -1372,9 +1376,6 @@
         };
       }
       g.animateHandPlacement(side, event.lane, event.card, origin)
-        .then(function () {
-          g.animatePlacementLanding(side, event.lane, event.card);
-        })
         .catch(function (e) {
           if (e !== g.staleBattle) console.error(e);
         });
@@ -1585,6 +1586,7 @@
     viewGeneration = 0;
     cardCache.clear();
     flightOrigins.clear();
+    g.cancelHandDrag(true);g.clearEffectCues();
     lastVersion = 0;
     recovery.complete();
     connectionSyncId = null;
@@ -1638,11 +1640,13 @@
     if (!canInput() || g.state.animating || !g.state.playerTurn) return;
     var card = g.state.playerHand[g.state.selectedCard];
     if (!card) return;
-    flightOrigins.set(card._lanId, g.capturePlacementOrigin("player", card));
+    var origin = g.capturePlacementOrigin("player", card);
+    flightOrigins.set(card._lanId, origin);
     command("play", {
       cardId: card._lanId,
       lane: g.state.selectedSlot,
       mode: mode || "normal",
+      dragged: !!(origin && origin.dragged),
     });
   };
   g.attack = function (side, lane) {
