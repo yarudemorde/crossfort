@@ -1,99 +1,134 @@
-/* Integrated Dungeon Relic. Only the two HUD rows are changed.
-   Rail endcaps retain their width; the quiet middle stretches under the crest. */
-body.battleActive #gameScreen .battleHud {
-  isolation:isolate;box-sizing:border-box;position:relative;height:100%;min-height:0;
-  padding:2px 4px;border:0;border-radius:0;background:#0b1015;box-shadow:none;
-  color:#e4dcc7;overflow:visible;
+/* The same HUD anchors are used by the battle renderer, LAN and life/resource effects. */
+#gameScreen .battleHud {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+  padding: var(--hud-pad);
+  gap: var(--hud-gap);
+  border: 1px solid var(--battle-edge);
+  border-radius: var(--battle-radius);
+  background: linear-gradient(145deg, #21374bed, #101b2bed);
+  box-shadow: inset 0 0 0 2px #d7ba7c16, 0 8px 20px #03091160;
 }
-body.battleActive #gameScreen .battleHud::before {content:none}
-body.battleActive #gameScreen .battleHudHeading {
-  display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);
-  align-items:center;height:12px;min-height:0;line-height:12px;gap:4px;
+
+#gameScreen #topBattleHud {
+  background: linear-gradient(145deg, #3a2938ef, #181e2bef);
+  border-top-width: 2px;
 }
-body.battleActive #gameScreen .battleHudHeading .small {
-  max-width:100%;min-width:0;padding:0;color:#e4dcc7;font-size:10px;
-  white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+
+#gameScreen #bottomBattleHud { border-bottom-width: 2px; }
+#gameScreen .battleHud.isActiveSide { border-color: var(--battle-gold); }
+#gameScreen .battleHud::before { content: none; }
+
+#gameScreen .battleHudHeading {
+  display: grid;
+  min-width: 0;
+  justify-items: center;
+  gap: 2px;
+  font-size: var(--battle-small);
 }
-body.battleActive #gameScreen #topBattleHud .battleHudHeading .small {padding-left:44px}
-body.battleActive #gameScreen #topBattleHud .battleHudHeading .turn {
-  position:static;left:auto;transform:none;justify-self:center;max-width:125px;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:9px;color:#c6c5bf;
+
+#gameScreen .battleHudHeading strong {
+  width: 100%;
+  color: var(--battle-ink);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
-body.battleActive #gameScreen .battleHudMeta {justify-self:end;font-size:9px;color:#c6c5bf;white-space:nowrap}
-body.battleActive #gameScreen .battleReturn[hidden] {display:none}
-body.battleActive #gameScreen .battleHudStats {
-  isolation:isolate;position:relative;display:grid;
-  grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr);
-  align-items:center;height:calc(100% - 12px);margin:0;gap:0;
+
+#gameScreen .hudSide { color: var(--battle-muted); font-size: var(--battle-caption); }
+#gameScreen .battleReturn[hidden] { display: none; }
+
+#gameScreen .life {
+  place-self: center;
+  width: var(--life-size);
+  height: var(--life-size);
+  font: 700 var(--life-font)/1 Georgia, "Yu Mincho", serif;
+  font-variant-numeric: tabular-nums;
 }
-body.battleActive #gameScreen .battleDeckCounts,
-body.battleActive #gameScreen .resourceHud {position:relative;min-width:0;height:78%;align-self:center}
-body.battleActive #gameScreen .battleDeckCounts::before,
-body.battleActive #gameScreen .resourceHud::before {
-  content:"";position:absolute;top:0;bottom:0;z-index:-1;pointer-events:none;
-  border:0 solid transparent;
+
+#gameScreen .life img { object-fit: fill; opacity: .78; image-rendering: auto; }
+#gameScreen .life span { position: relative; color: #fff5df; }
+
+#gameScreen .resourceHud,
+body.battleActive #gameScreen .resourceHud.hasReserve {
+  display: grid;
+  grid-template: "mana reserve" auto "track track" auto / minmax(0, 1fr) auto;
+  align-items: center;
+  min-width: 0;
+  gap: var(--hud-gap) 2px;
+  height: auto;
+  padding: 0;
 }
-body.battleActive #gameScreen .battleDeckCounts::before {
-  left:0;right:-15px;
-  border-image:url('assets/ui/battle/hud/hud_wing_left.png') 0 0 0 140 fill / 0 0 0 20px / 0 stretch;
+
+#gameScreen .resourceHud:not(.hasReserve) { grid-template-areas: "mana mana" "track track"; }
+#gameScreen .resourceHud b {
+  grid-area: mana;
+  min-width: 0;
+  justify-self: center;
+  color: var(--battle-ink);
+  font-size: var(--battle-small);
+  font-variant-numeric: tabular-nums;
 }
-body.battleActive #gameScreen .resourceHud::before {
-  left:-15px;right:0;
-  border-image:url('assets/ui/battle/hud/hud_wing_right.png') 0 140 0 0 fill / 0 20px 0 0 / 0 stretch;
+
+#gameScreen .resourceTrack {
+  grid-area: track;
+  position: relative;
+  width: 100%;
+  height: var(--resource-height);
+  aspect-ratio: auto;
+  background: none;
 }
-body.battleActive #gameScreen .battleDeckCounts {
-  display:flex;width:100%;justify-self:stretch;align-items:center;justify-content:center;gap:8px;padding:0 6px 0 15px;
-  color:#e4dcc7;font:700 15px/1 Arial,sans-serif;font-variant-numeric:tabular-nums;
+
+#gameScreen .resourceSlots {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-columns: repeat(10, minmax(0, 1fr));
+  gap: 1px;
 }
-body.battleActive #gameScreen #topBattleHud .battleDeckCounts {padding-left:44px;gap:5px}
-body.battleActive #gameScreen .hudCount {display:inline-flex;align-items:center;gap:3px;min-width:0}
-body.battleActive #gameScreen .hudCount img {display:block;width:22px;height:24px;object-fit:contain;image-rendering:auto}
-body.battleActive #gameScreen .hudCount span {min-width:15px}
-body.battleActive #gameScreen .life {
-  position:relative;z-index:2;width:36px;height:100%;min-height:0;max-height:46px;justify-self:center;
-  color:#e4dcc7;font:900 22px/1 Arial,sans-serif;font-variant-numeric:tabular-nums;
-  text-shadow:0 1px 2px #0b131c,1px 0 2px #0b131c,-1px 0 2px #0b131c;
+
+#gameScreen .resourceSlot { min-width: 0; width: 100%; height: 100%; display: grid; place-items: center; }
+#gameScreen .resourceSlot img { display: block; max-width: 100%; max-height: 100%; object-fit: contain; }
+
+#gameScreen .reserveResource {
+  grid-area: reserve;
+  width: var(--tap-size);
+  height: var(--tap-size);
 }
-body.battleActive #gameScreen .life img {image-rendering:auto;object-fit:contain}
-body.battleActive #gameScreen .life span {position:relative;transform:translateY(-1px)}
-body.battleActive #gameScreen .resourceHud {
-  display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;
-  width:100%;padding:2px 13px 2px 3px;background:none;
+
+#gameScreen .reserveResource::before { inset: 3px 1px; }
+#gameScreen .reserveAmount { font-size: var(--battle-small); }
+#gameScreen .reserveStatus { font-size: var(--battle-caption); }
+
+#gameScreen .battleDeckCounts {
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  border-top: 1px solid #d4b78340;
+  color: var(--battle-ink);
+  font-size: var(--battle-small);
+  font-variant-numeric: tabular-nums;
 }
-body.battleActive #gameScreen .resourceTrack {
-  position:relative;width:100%;max-width:145px;height:17px;max-height:none;
-  aspect-ratio:auto;background:none;border:0;box-shadow:none;
+
+#gameScreen .hudCount, #gameScreen .hudCount [role="group"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  white-space: nowrap;
 }
-body.battleActive #gameScreen .resourceSlots {
-  position:absolute;inset:0;display:grid;grid-template-columns:repeat(10,minmax(0,1fr));
-  align-items:center;justify-items:center;gap:1px;
-}
-body.battleActive #gameScreen .resourceSlot {width:100%;height:100%;display:grid;place-items:center;aspect-ratio:auto}
-body.battleActive #gameScreen .resourceSlot img,
-body.battleActive #gameScreen .resourceSlot.filled img,
-body.battleActive #gameScreen .resourceSlot.spent img,
-body.battleActive #gameScreen .resourceSlot.locked img {
-  display:block;width:100%;height:100%;max-width:10px;max-height:17px;
-  object-fit:contain;transform:none;opacity:1;filter:none;image-rendering:auto;
-}
-body.battleActive #gameScreen .resourceHud b {
-  display:none;
-}
-body.battleActive #gameScreen .battleMenuToggle {border-color:#65717c;background:#18232e;color:#e4dcc7}
-@media(max-width:350px) {
-  body.battleActive #gameScreen .battleHud {padding-left:2px;padding-right:2px}
-  body.battleActive #gameScreen .battleHudStats {grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr)}
-  body.battleActive #gameScreen .battleDeckCounts {gap:4px;font-size:13px;padding-left:12px}
-  body.battleActive #gameScreen #topBattleHud .battleDeckCounts {gap:3px;padding-left:44px;padding-right:0}
-  body.battleActive #gameScreen .hudCount {gap:1px}
-  body.battleActive #gameScreen .hudCount img {width:18px;height:20px}
-  body.battleActive #gameScreen .hudCount span {min-width:13px}
-  body.battleActive #gameScreen .life {width:32px;font-size:20px}
-  body.battleActive #gameScreen #topBattleHud .battleHudHeading .turn {max-width:110px}
-}
-@media(max-height:610px) {
-  body.battleActive #gameScreen .life {max-height:36px;width:28px;font-size:19px}
-  body.battleActive #gameScreen .resourceTrack {height:13px}
-  body.battleActive #gameScreen .resourceSlot img {max-height:13px}
-  body.battleActive #gameScreen .resourceHud b {font-size:11px;line-height:11px}
+
+#gameScreen .hudCount img { width: var(--hud-icon); height: var(--hud-icon); object-fit: contain; filter: brightness(1.45); }
+#gameScreen .graveAction {
+  justify-content: center;
+  min-width: min(var(--tap-size), 52%);
+  min-height: var(--tap-size);
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
 }

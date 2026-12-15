@@ -14,6 +14,7 @@ const root=path.join(__dirname,'..');
   await page.evaluate(()=>showDeckLibrary());await idle();await page.evaluate(()=>showDeckEditor());await idle();await page.evaluate(()=>{toggleEditorColor('黄');setEditorFilter('set','C003');});assert.equal(await page.locator('.deckEditCard').count(),8);
   for(const name of await page.locator('.deckEditName').allTextContents())await page.getByRole('button',{name:name+'を増やす',exact:true}).click();
   assert.equal(await page.evaluate(()=>totalDeckCards(editorCounts)),8);assert.equal(await page.locator('[data-card-name="シャマージの怨霊"]').count(),0);
+  if(width<500)await page.setViewportSize({width:width===390?844:667,height:width===390?390:375});
   await page.evaluate(()=>{
    cpuTurn=async()=>{};startGame('黄','白','local','','','player');
    for(const s of ['player','enemy']){boardFor(s).fill(null);landmarkFor(s).fill(null);handFor(s).splice(0);}

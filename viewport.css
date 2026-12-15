@@ -47,53 +47,6 @@ html[data-fluid-layout="true"] :is(.resultBattles,.resultActions){max-width:calc
 html[data-fluid-layout="true"] .resultScore strong{font-size:calc(62 * var(--m))}
 html[data-fluid-layout="true"] :is(.resultActions button,.resultHeader h1){font-size:calc(18 * var(--m))}
 
-html[data-fluid-layout="true"] body.battleActive #gameScreen{
-  width:var(--battle-width);max-width:none;height:var(--viewport-height);max-height:var(--viewport-height);margin:0 auto;
-  padding:calc(env(safe-area-inset-top) + 6px) 8px calc(env(safe-area-inset-bottom) + 6px);
-  --battle-gap:calc(4 * var(--b));--hud-h:calc(62 * var(--b));--defense-h:calc(38 * var(--b));--landmark-h:calc(26 * var(--b));
-  --unit-row-h:calc(148 * var(--b));--log-h:calc(32 * var(--b));--controls-h:calc(50 * var(--b));--hand-h:calc(148 * var(--b));
-}
-html[data-fluid-layout="true"] body.battleActive #gameScreen :is(.board,.defenseBoard){gap:calc(5 * var(--b));--defense-gap:calc(5 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .slot{justify-content:center;padding:calc(2 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .card:not(.handDragGhost){flex:0 0 auto;width:auto;max-width:100%;height:100%;aspect-ratio:5/7;padding:calc(3 * var(--b)) calc(3 * var(--b)) calc(23 * var(--b));gap:calc(2 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .cardType{margin-left:calc(23 * var(--b));min-height:calc(20 * var(--b));font-size:calc(7 * var(--b));line-height:1.2}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .cardName{font-size:calc(12 * var(--b));line-height:1.15}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .card .effect{display:block;max-height:calc(46 * var(--b));font-size:calc(9 * var(--b));line-height:1.25}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .boardCost{left:calc(3 * var(--b));top:calc(3 * var(--b));width:calc(20 * var(--b));height:calc(20 * var(--b));font-size:calc(12 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .card .power{width:calc(21 * var(--b));height:calc(21 * var(--b));font-size:calc(12 * var(--b));bottom:calc(2 * var(--b));right:calc(3 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .card .keywordRow{max-height:calc(21 * var(--b));margin:calc(2 * var(--b)) 0;gap:calc(2 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .card .keywordIcon{width:calc(19 * var(--b));height:calc(19 * var(--b));flex-basis:calc(19 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .card .keywordIcon svg{width:80%;height:80%}
-html[data-fluid-layout="true"] body.battleActive #gameScreen :is(.slotIndex,.landmarkSlot){font-size:calc(11 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .landmarkCounter{font-size:calc(10 * var(--b));padding:calc(1 * var(--b)) calc(4 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .battleHudHeading{height:calc(14 * var(--b));line-height:calc(14 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .battleHudHeading .small{font-size:calc(11 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .battleHudHeading .turn{font-size:calc(11 * var(--b));max-width:none}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .battleHudMeta{font-size:calc(10 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen #topBattleHud .battleHudHeading .small{padding-left:calc(48 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .battleHudStats{height:calc(100% - 14 * var(--b));grid-template-columns:minmax(0,1fr) calc(40 * var(--b)) minmax(0,1fr)}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .battleDeckCounts{font-size:calc(18 * var(--b));gap:calc(14 * var(--b));padding-left:calc(18 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen #topBattleHud .battleDeckCounts{padding-left:calc(48 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .hudCount img{width:calc(26 * var(--b));height:calc(28 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .life{width:calc(40 * var(--b));height:100%;max-height:calc(48 * var(--b));font-size:calc(26 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .battleMenuToggle{width:calc(44 * var(--b));font-size:calc(24 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .resourceTrack{width:100%;height:calc(23 * var(--b));max-width:calc(220 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .resourceSlot img{max-width:calc(15 * var(--b));max-height:calc(23 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .reserveResource{width:calc(44 * var(--b));height:calc(44 * var(--b));flex-basis:calc(44 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .reserveAmount{font-size:calc(14 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .reserveStatus{font-size:calc(9 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .battleInfoRow .log{font-size:calc(12 * var(--b));padding:0 calc(8 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .battleInfoRow .battleToolBtn{font-size:calc(18 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .controlInner{gap:calc(5 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .controlInner .ctrl{min-height:0;font-size:calc(15 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .graveAction{min-height:0;font-size:calc(17 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .hand{--hand-card-width:calc(105.7142857 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .handCard{width:var(--hand-card-width);height:100%;padding:calc(4 * var(--b));gap:calc(2 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .handCard .cost{top:calc(3 * var(--b));left:calc(3 * var(--b));width:calc(22 * var(--b));height:calc(22 * var(--b));font-size:calc(13 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .handMeta{margin-left:calc(25 * var(--b));min-height:calc(22 * var(--b));font-size:calc(8 * var(--b))}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .handName{font-size:calc(13 * var(--b));line-height:1.18}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .handText{max-height:calc(53 * var(--b));font-size:calc(9 * var(--b));line-height:1.25}
-html[data-fluid-layout="true"] body.battleActive #gameScreen .handPower:not(.spellMark){width:calc(23 * var(--b));height:calc(23 * var(--b));font-size:calc(13 * var(--b))}
 html[data-fluid-layout="true"] :is(.detailCard,.spellCastCard){width:min(calc(310 * var(--b)),86vw);min-height:min(calc(434 * var(--b)),80dvh);max-height:86dvh;padding:calc(18 * var(--b))}
 html[data-fluid-layout="true"] .detailName{font-size:calc(26 * var(--b))}
 html[data-fluid-layout="true"] :is(.detailText,.detailKeywordItem span){font-size:calc(14 * var(--b))}

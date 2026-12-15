@@ -6,8 +6,8 @@ const root=path.join(__dirname,'..');
  await new Promise(r=>server.listen(0,'127.0.0.1',r));
  const browser=await chromium.launch({executablePath:process.env.CROSSFORT_CHROMIUM_PATH||chromium.executablePath(),headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
  try{
- for(const [width,height] of [[360,640],[390,844],[430,932],[1280,900]]){
-  const mobile=width<500,page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile}),errors=[];
+ for(const [width,height] of [[667,375],[844,390],[932,430],[1280,900]]){
+  const mobile=height<=430,page=await browser.newPage({viewport:{width,height},isMobile:mobile,hasTouch:mobile}),errors=[];
   page.on('pageerror',e=>errors.push(e.message));await page.goto(`http://127.0.0.1:${server.address().port}`);
   await page.evaluate(()=>{
    window.card=n=>{const t=cardTemplateByName(n);return cloneCard(t.row,t.color);};
@@ -35,7 +35,7 @@ const root=path.join(__dirname,'..');
    if(cancel==='new-state')await page.evaluate(()=>{state={...state};render();});
    if(cancel==='interrupt')await pointer('cancel',0,0);
    else{const dest=cancel==='hand'?origin:cancel==='invalid'?{x:2,y:2}:await move(0);await pointer('move',dest.x,dest.y);await pointer('up',dest.x,dest.y);}
-   await page.waitForTimeout(220);assert.equal(await page.evaluate(()=>state.playerBoard.every(c=>!c)),true,cancel);assert.equal(await page.evaluate(()=>state.playerHand.length),1,cancel);assert.equal(await page.locator('.handDragGhost,.dragMagnet,.dragEligible').count(),0,cancel);assert.equal(await page.evaluate(()=>state.mana),cancel==='mana'?0:10,cancel);
+   await page.waitForFunction(()=>!handDrag&&!document.querySelector('.handDragGhost,.dragMagnet,.dragEligible'));assert.equal(await page.evaluate(()=>state.playerBoard.every(c=>!c)),true,cancel);assert.equal(await page.evaluate(()=>state.playerHand.length),1,cancel);assert.equal(await page.locator('.handDragGhost,.dragMagnet,.dragEligible').count(),0,cancel);assert.equal(await page.evaluate(()=>state.mana),cancel==='mana'?0:10,cancel);
   }
   await fresh();await page.evaluate(()=>{state.mana=0;render();});const r=await page.locator('#playerHand .handCard').first().boundingBox();await pointer('down',r.x+r.width/2,r.y+20);await pointer('move',r.x+r.width/2,r.y-60);assert.equal(await page.evaluate(()=>!!handDrag),false);await pointer('up',r.x,r.y);
   await fresh('失われた都シャマージ');await begin();await move(1);assert.equal(await page.evaluate(()=>handDrag.lane),-1);p=await move(3,'Landmarks');assert.equal(await page.evaluate(()=>handDrag.lane),3);assert.equal(await page.locator('#playerBoard .dragEligible').count(),0);await release(p);assert.equal(await page.evaluate(()=>state.playerLandmarks[3].name),'失われた都シャマージ');

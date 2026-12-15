@@ -1,0 +1,621 @@
+/* Battle scene geometry and skin tokens. The grids are in viewport pixels, like the FX anchors. */
+body.battleActive {
+  --battle-unit: var(--battle-scale, 1px);
+  --battle-ink: #f3e9d3;
+  --battle-muted: #c5ccd8;
+  --battle-gold: #e1c58b;
+  --battle-edge: #a89064a8;
+  --battle-slot: #122b43d9;
+  --battle-radius: clamp(4px, calc(7 * var(--battle-unit)), 16px);
+  --battle-gap: clamp(3px, calc(6 * var(--battle-unit)), 16px);
+  --battle-caption: max(9px, calc(10 * var(--battle-unit)));
+  --battle-small: max(11px, calc(14 * var(--battle-unit)));
+  --battle-label: max(12px, calc(16 * var(--battle-unit)));
+  --tap-size: max(44px, calc(44 * var(--battle-unit)));
+  --header-size: var(--tap-size);
+  --hand-size: max(71px, calc(142 * var(--battle-unit)));
+  --log-size: max(20px, calc(26 * var(--battle-unit)));
+  --rail-size: max(92px, calc(140 * var(--battle-unit)));
+  --hud-gap: max(2px, calc(5 * var(--battle-unit)));
+  --hud-pad: max(3px, calc(9 * var(--battle-unit)));
+  --hud-icon: max(12px, calc(20 * var(--battle-unit)));
+  --life-size: max(28px, calc(60 * var(--battle-unit)));
+  --life-font: max(22px, calc(34 * var(--battle-unit)));
+  --resource-height: max(10px, calc(20 * var(--battle-unit)));
+  --battle-padding: max(5px, calc(12 * var(--battle-unit)));
+  --battle-height: var(--viewport-height, 100dvh);
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  --battle-scene-art: url("assets/home/crossfort-castle.webp");
+  --battle-field-art: url("assets/battle/dungeon-floor.webp");
+  width: 100%;
+  height: var(--battle-height);
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+  background: #0b1523;
+}
+
+html[data-view-mode="mobile"] body.battleActive { width: 100%; }
+
+body.battleActive #gameScreen {
+  display: grid;
+  grid-template: "header header header" var(--header-size)
+                 "status field actions" minmax(0, 1fr)
+                 "status hand actions" var(--hand-size)
+                 / var(--rail-size) minmax(0, 1fr) var(--rail-size);
+  gap: var(--battle-gap);
+  position: relative;
+  width: 100%;
+  min-height: 0;
+  max-width: none;
+  height: var(--battle-height);
+  margin: 0;
+  padding: var(--safe-top) max(var(--battle-padding), var(--safe-right))
+           max(var(--battle-padding), var(--safe-bottom)) max(var(--battle-padding), var(--safe-left));
+  background: linear-gradient(180deg, #07132138, #09162470 56%, #080f1bec), var(--battle-scene-art) center / cover no-repeat;
+  overflow: visible;
+}
+
+body.seasonBattle #gameScreen {
+  --battle-scene-art: url("assets/season1/event-fortress.webp");
+}
+body.bossBattle #gameScreen {
+  --battle-scene-art: url("assets/season1/black-dragon.webp");
+}
+
+#gameScreen .battleHeader {
+  grid-area: header;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+  align-items: center;
+  min-width: 0;
+  position: relative;
+  z-index: 20;
+  border-bottom: 1px solid var(--battle-edge);
+  background: #0a1728ee;
+  color: var(--battle-ink);
+}
+
+.battleIdentity, .battleHeaderActions { display: flex; align-items: center; min-width: 0; }
+.battleIdentity { gap: var(--battle-gap); padding-inline-start: var(--battle-padding); }
+.battleIdentity strong {
+  font: 700 max(13px, calc(22 * var(--battle-unit)))/1 Georgia, serif;
+  letter-spacing: .13em;
+}
+.battleHudMeta { font-size: var(--battle-caption); white-space: nowrap; color: var(--battle-muted); }
+.battleHeaderActions { justify-content: flex-end; gap: var(--battle-gap); }
+
+.battleTurn {
+  min-width: 0;
+  justify-self: stretch;
+  text-align: center;
+  line-height: 1.15;
+}
+#turnLabel {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding-inline: 4px;
+  font-size: var(--battle-label);
+  font-weight: 800;
+}
+#gameScreen .eventBattleBadge {
+  margin: 2px auto 0;
+  padding: 0 3px;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: var(--battle-caption);
+}
+.battleHeaderActions .battleToolBtn,
+.battleHeaderActions .battleMenuToggle {
+  display: grid;
+  place-items: center;
+  width: var(--tap-size);
+  height: var(--tap-size);
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--battle-ink);
+  font-size: max(20px, calc(24 * var(--battle-unit)));
+  cursor: pointer;
+}
+#gameScreen .battleMenu {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  left: auto;
+  min-width: max(142px, calc(170 * var(--battle-unit)));
+  padding: var(--battle-gap);
+  border: 1px solid var(--battle-edge);
+  border-radius: var(--battle-radius);
+  background: #101e30;
+}
+#gameScreen .battleMenu[hidden] { display: none; }
+#gameScreen .battleMenu button {
+  width: 100%;
+  min-height: var(--tap-size);
+  border: 1px solid var(--battle-edge);
+  border-radius: var(--battle-radius);
+  background: #223851;
+  color: var(--battle-ink);
+  font-size: var(--battle-small);
+}
+#gameScreen :is(button, [role="button"]):focus-visible,
+#detailCard :focus-visible {
+  outline: 2px solid #fff0b4;
+  outline-offset: -2px;
+}
+
+.battleStatus {
+  grid-area: status;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: var(--battle-gap);
+  min-height: 0;
+}
+
+.battleField {
+  grid-area: field;
+  min-width: 0;
+  min-height: 0;
+  display: grid;
+  grid-template-rows: minmax(0, 1.04fr) minmax(0, .98fr) minmax(0, 1.9fr)
+                      var(--log-size)
+                      minmax(0, 1.9fr) minmax(0, .98fr) minmax(0, 1.04fr);
+  gap: var(--battle-gap);
+  background: linear-gradient(#0b192cce, #0b192cd9), var(--battle-field-art) center / cover;
+  border-radius: var(--battle-radius);
+}
+
+#gameScreen .boardWrap { height: 100%; min-height: 0; padding: 0; }
+#gameScreen .board {
+  height: 100%;
+  min-height: 0;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--battle-gap);
+  align-items: stretch;
+}
+#gameScreen .board :is(.slot, .landmarkSlot, .defenseSlot) {
+  height: 100%;
+  min-height: 0;
+  min-width: 0;
+  border: 1px solid var(--battle-edge);
+  border-radius: var(--battle-radius);
+}
+#gameScreen .slot {
+  padding: max(1px, calc(3 * var(--battle-unit)));
+  background: var(--battle-slot);
+}
+#gameScreen .landmarkSlot { background: #142b40eb; font-size: var(--battle-small); }
+#gameScreen .landmarkSlot.occupied {
+  background-image: var(--card-art, none);
+  background-position: var(--card-art-position, center);
+  background-size: cover;
+}
+#gameScreen .defenseSlot { position: relative; background: #152437; overflow: hidden; }
+#gameScreen .defenseSlot img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
+  image-rendering: auto;
+  pointer-events: none;
+  user-select: none;
+}
+#gameScreen .slotIndex, #gameScreen .slot:has(.card.attackable)::before { display: none; }
+#gameScreen :is(.slot.empty, .landmarkSlot:not(.occupied))::after {
+  content: "";
+  display: block;
+  position: absolute;
+  inset: 50% auto auto 50%;
+  width: max(7px, calc(13 * var(--battle-unit)));
+  aspect-ratio: 1;
+  border: 1px solid #cfb88380;
+  transform: translate(-50%, -50%) rotate(45deg);
+  pointer-events: none;
+}
+#gameScreen :is(.selectable, .dragEligible) { border-color: #f3cea0; }
+#gameScreen :is(.selectedSlot, .dragMagnet, .targetable) {
+  border-color: #fff0b4;
+  box-shadow: inset 0 0 0 1px #ffdca3, 0 0 9px #f7ca797a;
+}
+#gameScreen .landmarkSlot.hasCounter { padding: 2px 3px; gap: 2px; }
+#gameScreen .landmarkName {
+  position: relative;
+  z-index: 1;
+  min-width: 0;
+  line-height: 1.1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#gameScreen .landmarkCounter {
+  position: relative;
+  flex: 0 0 auto;
+  inset: auto;
+  transform: none;
+  font-size: var(--battle-caption);
+  padding: 1px 2px;
+}
+
+#gameScreen .battleInfoRow {
+  position: relative;
+  display: block;
+  min-width: 0;
+  margin: 0;
+}
+#gameScreen .battleInfoRow .log, #gameScreen .targetPrompt {
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  padding: 0 var(--battle-gap);
+  font-size: var(--battle-small);
+  line-height: var(--log-size);
+  border: 0;
+  border-top: 1px solid var(--battle-edge);
+  border-bottom: 1px solid var(--battle-edge);
+  border-radius: 0;
+  background: #0e1d30;
+  color: var(--battle-ink);
+  text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#gameScreen .targetPrompt {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  transform: none;
+  background: #5a421f;
+  color: #fff1d3;
+  pointer-events: none;
+}
+
+body.battleActive #gameScreen #controls {
+  grid-area: actions;
+  align-self: end;
+  position: relative;
+  inset: auto;
+  width: auto;
+  padding: 0;
+  margin: 0 0 var(--battle-gap);
+  transform: none;
+  background: none;
+}
+#gameScreen :is(.controlInner, .controlInner.hasSpecial) {
+  width: 100%;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--battle-gap);
+}
+#gameScreen .controlInner.hasSpecial { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+#gameScreen .controlInner .ctrl {
+  min-width: 0;
+  min-height: var(--tap-size);
+  padding-inline: 2px;
+  border-radius: var(--battle-radius);
+  font-size: var(--battle-small);
+  white-space: nowrap;
+}
+#gameScreen .controlInner .ctrl:disabled { opacity: 1; color: #d0d4dc; background: #253244; border-color: #657285; }
+#gameScreen #endBtn {
+  grid-column: 1 / -1;
+  border-color: #f1d6a2;
+  background: linear-gradient(155deg, #e8d2a0, #bb9254);
+  color: #261909;
+  font-weight: 900;
+}
+#gameScreen #endBtn:disabled { color: #e0d7c7; background: #3c4652; border-color: #8d816e; }
+
+#gameScreen .boardUnit {
+  --card-badge: max(16px, calc(22 * var(--battle-unit)));
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  display: grid;
+  grid-template: "cost signals signals" minmax(var(--card-badge), 1fr)
+                 "name name power" auto / var(--card-badge) minmax(0, 1fr) var(--card-badge);
+  gap: 0;
+  border-radius: max(3px, calc(5 * var(--battle-unit)));
+  isolation: isolate;
+}
+
+.unitArt, .handArt, .detailArt {
+  background: var(--card-art, none) var(--card-art-position, center) / cover no-repeat;
+  pointer-events: none;
+}
+.unitArt { position: absolute; inset: 0; z-index: -1; }
+#gameScreen .boardUnit .boardCost, #gameScreen .boardUnit .power {
+  position: relative;
+  inset: auto;
+  width: var(--card-badge);
+  height: var(--card-badge);
+  align-self: center;
+  font-size: var(--battle-small);
+  border: 1px solid #392c1c;
+  background: #fff1d4d9;
+}
+#gameScreen .boardUnit .boardCost { grid-area: cost; align-self: start; }
+#gameScreen .boardUnit .power { grid-area: power; }
+#gameScreen .boardUnit .power.boosted { color: #15482c!important; border-color: #15482c; background: #d8f7cf; }
+#gameScreen .boardUnit .power.weakened { color: #78191b!important; border-color: #78191b; background: #fad3c1; }
+#gameScreen .boardUnit .cardName {
+  grid-area: name;
+  align-self: end;
+  min-width: 0;
+  min-height: var(--card-badge);
+  margin: 0;
+  padding: 2px;
+  display: grid;
+  align-items: center;
+  overflow: hidden;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: left;
+  color: #fff4e1;
+  background: #1a2735;
+  font: 700 var(--battle-small)/1.06 Georgia, "Yu Mincho", serif;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+#gameScreen .boardUnit .unitSignals {
+  grid-area: signals;
+  z-index: 1;
+  align-self: start;
+  min-width: 0;
+  display: flex;
+  justify-content: flex-end;
+  align-items: start;
+  gap: 1px;
+}
+#gameScreen .boardUnit .keywordRow {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  overflow: visible;
+  max-height: none;
+  gap: 1px;
+  margin: 0;
+}
+#gameScreen .boardUnit .keywordIcon, .unitAction {
+  --signal-size: max(11px, calc(17 * var(--battle-unit)));
+  flex: 0 0 var(--signal-size);
+  width: var(--signal-size);
+  height: var(--signal-size);
+  display: grid;
+  place-items: center;
+  font: 800 var(--battle-caption)/1 Arial, sans-serif;
+}
+#gameScreen .boardUnit .keywordIcon svg { width: 82%; height: 82%; }
+#gameScreen .keywordIcon.printed { background: #283c4b; color: #fff3d4; }
+.unitAction { color: #fff3d4; background: #22384b; border-radius: 2px; }
+
+#gameScreen .slot .card.attackable { outline: 1px solid #fff2ab; outline-offset: -1px; }
+
+#gameScreen #playerHand {
+  --hand-card-gap: max(3px, calc(6 * var(--battle-unit)));
+  --hand-lift: 5px;
+  --hand-card-height: calc(var(--hand-size) - var(--hand-lift));
+  --hand-card-width: min(calc(var(--hand-card-height) * 5 / 7),
+                         calc((100% + var(--hand-card-gap)) / var(--visible-hand-count, 1) - var(--hand-card-gap)));
+  grid-area: hand;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+}
+#gameScreen #playerHand > .handCard {
+  width: var(--hand-card-width);
+  height: var(--hand-card-height);
+  top: var(--hand-lift);
+  min-height: 0;
+}
+#gameScreen .handCard {
+  --hand-badge: max(17px, calc(24 * var(--battle-unit)));
+  padding: max(2px, calc(4 * var(--battle-unit)));
+  gap: 0;
+  border-radius: var(--battle-radius);
+}
+#gameScreen .handCard .cost,
+#gameScreen .handCard .handPower:not(.spellMark) {
+  width: var(--hand-badge);
+  height: var(--hand-badge);
+  font-size: var(--battle-small);
+}
+#gameScreen .handCard .cost { top: 1px; left: 1px; border-width: 1px; }
+#gameScreen .handCard .handPower {
+  position: absolute;
+  bottom: auto;
+  right: 1px;
+  top: 1px;
+  font-size: var(--battle-small);
+}
+#gameScreen .handCard .handMeta {
+  order: 2;
+  min-height: 0;
+  margin: 0;
+  text-align: center;
+  font-size: var(--battle-caption);
+  color: #2a221b;
+}
+#gameScreen .handCard .handName {
+  order: 1;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+  margin: 0;
+  padding: 2px 0;
+  color: #fff4e1;
+  background: #202b39;
+  font-size: var(--battle-small);
+  line-height: 1.06;
+  overflow-wrap: anywhere;
+  white-space: normal;
+  -webkit-text-stroke: 0;
+  text-shadow: none;
+}
+#gameScreen .handCard .handArt { order: 0; flex: 1 0 var(--hand-badge); }
+#gameScreen #playerHand > .handCard.selected {
+  transform: translateX(-50%) translateY(calc(-1 * var(--hand-lift)));
+  outline: 2px solid #fff0b4;
+  outline-offset: -2px;
+}
+@media (hover: hover) {
+  #gameScreen #playerHand > .handCard:hover { filter: brightness(1.14); transform: translateX(-50%) translateY(-5px); }
+}
+
+/* Battle overlays use the visual viewport and keep their own scroll region. */
+body.battleActive :is(#detailOverlay, #infoModal, #pickerModal, #resultModal, .spellCastOverlay) {
+  bottom: auto;
+  height: var(--battle-height);
+  padding: max(var(--battle-gap), var(--safe-top))
+           max(var(--battle-padding), var(--safe-right))
+           max(var(--battle-gap), var(--safe-bottom)) max(var(--battle-padding), var(--safe-left));
+}
+body.battleActive :is(#infoModal, #pickerModal) .pickerBox,
+body.battleActive #resultModal .modalBox {
+  width: min(100%, max(520px, calc(640 * var(--battle-unit))));
+  max-height: 100%;
+  font-size: var(--battle-label);
+}
+body.battleActive #resultModal .modalBox { overflow: auto; }
+body.battleActive :is(.pickerActions button, .modalClose, #resultModal button) { min-height: var(--tap-size); }
+body.battleActive :is(.pickerCard span, .historyItem, .graveName, .infoSub) { font-size: var(--battle-small); }
+body.battleActive .spellCastCard { min-height: 0; max-height: 100%; overflow: hidden; }
+
+#detailCard .detailFace {
+  position: relative;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+#detailCard .detailArt {
+  height: clamp(16px, 8dvh, 115px);
+  width: 100%;
+}
+#detailCard .detailName {
+  padding: 0;
+  margin: 0;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#detailCard .detailType { min-height: 0; margin: 0; text-align: center; }
+#detailCard .detailCost { left: 0; top: 0; z-index: 1; }
+#detailCard .detailPower { margin: 0; justify-self: end; }
+#detailCard .detailText { margin: 0; white-space: normal; overflow-wrap: anywhere; }
+#detailCard .detailClose {
+  position: absolute;
+  top: 0;
+  right: 0;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  border-radius: 0 12px 0 8px;
+  background: #24394d;
+  color: #fdf2dc;
+  font: 700 22px/1 system-ui, sans-serif;
+  cursor: pointer;
+}
+#detailCard::after { content: none; }
+
+body.battleActive #detailCard {
+  display: grid;
+  grid-template-columns: minmax(108px, .7fr) minmax(0, 1.3fr);
+  align-items: stretch;
+  width: min(100%, max(565px, calc(760 * var(--battle-unit))));
+  min-height: 0;
+  max-height: 100%;
+  gap: var(--battle-padding);
+  padding: var(--battle-padding);
+  overflow: hidden;
+}
+body.battleActive #detailCard .detailFace {
+  border-right: 1px solid #68574077;
+  padding-right: var(--battle-padding);
+}
+body.battleActive #detailCard .detailName { font-size: max(17px, calc(26 * var(--battle-unit))); }
+body.battleActive #detailCard .detailDescription {
+  padding-top: 37px;
+  padding-right: 5px;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+body.battleActive #detailCard :is(.detailText, .detailKeywordItem span) { font-size: var(--battle-label); }
+body.battleActive #detailCard .detailType { font-size: var(--battle-small); }
+
+.battleRotation[hidden] { display: none; }
+.battleRotation {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  padding: max(18px, env(safe-area-inset-top)) max(18px, env(safe-area-inset-right))
+           max(18px, env(safe-area-inset-bottom)) max(18px, env(safe-area-inset-left));
+  background: #0a1424f7;
+  color: #f6e7c8;
+  text-align: center;
+}
+.battleRotationPanel {
+  max-width: 100%;
+  padding: 24px 16px;
+  border: 1px solid #bca273;
+  border-radius: 10px;
+  background: #122239;
+}
+.battleRotation h2 { margin: 12px 0; font-size: clamp(17px, 4.6vw, 24px); }
+.battleRotation button {
+  min-width: 95px;
+  min-height: 44px;
+  border: 1px solid #bca273;
+  border-radius: 6px;
+  background: #263b50;
+  color: inherit;
+}
+.battleRotationIcon {
+  display: inline-block;
+  width: 51px;
+  height: 30px;
+  border: 2px solid #e1c58b;
+  border-inline-width: 6px;
+  border-radius: 6px;
+}
+
+@media (max-height: 480px) {
+  body.battleActive { --hand-size: clamp(65px, 19dvh, 88px); }
+  #gameScreen .handCard .handName { font-size: 10px; padding: 1px 0; }
+  #gameScreen .handCard { border-width: 1px; }
+  #gameScreen .battleHud { gap: 1px; }
+  #gameScreen .battleHudHeading { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 2px; }
+  #gameScreen .battleHudHeading strong { text-align: right; }
+  #gameScreen .life { width: auto; height: 25px; }
+  #gameScreen .life img { display: none; }
+  #gameScreen .battleDeckCounts { justify-content: space-between; }
+  /* The short stack keeps the two HUDs clear of each other even with the browser chrome open. */
+  #gameScreen #topBattleHud .battleDeckCounts { min-height: 20px; }
+}
+@media (max-height: 350px) {
+  body.battleActive { --hand-size: 62px; --battle-gap: 2px; --log-size: 17px; }
+  #gameScreen .hudSide { display: none; }
+  #gameScreen .graveAction { height: 36px; min-height: 36px; }
+  #gameScreen .life { height: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  #gameScreen .handCard { transition: none; }
+}

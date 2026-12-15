@@ -95,8 +95,6 @@ html[data-view-mode="pc"] .catalogGrid{grid-template-columns:repeat(4,minmax(0,1
 @keyframes burningSlotFlicker{0%,100%{opacity:.86}50%{opacity:.94}}
 @media(prefers-reduced-motion:reduce){.burningSlotOverlay{animation:none;opacity:.9}}
 .slot.targetable{cursor:pointer;border:2px solid #f2dcc0;z-index:6;box-shadow:0 0 0 3px #dfbd8d44,0 0 22px #efc989;animation:targetReady .85s ease-in-out infinite}.slot.targetable::before{content:"対象";position:absolute;left:50%;top:-10px;transform:translateX(-50%);z-index:8;padding:2px 7px;border-radius:11px;background:#f2dcc0;color:#20160d;font-size:9px;font-weight:900;white-space:nowrap}
-.slot.enemy.targetable::before{transform:translateX(-50%) rotate(180deg)}
-.slot.enemy{transform:rotate(180deg)} .slot.enemy>.card{transform:rotate(180deg)}
 .slot.empty::after{content:"◇";margin:auto;color:#756650;font-size:18px}
 .card{position:relative;width:100%;border:1px solid #9b835f;border-radius:7px;background:#26303a;padding:5px 5px 24px;display:flex;flex-direction:column;gap:3px;overflow:hidden;box-shadow:inset 0 0 0 1px #0b0e12,0 3px 9px #0008;user-select:none;-webkit-user-select:none;touch-action:manipulation}
 .card.attackable{border-color:#f2dcc0;box-shadow:inset 0 0 0 1px #0b0e12,0 0 0 2px #dfbd8d55,0 0 18px #f0ca8caa;animation:attackReady 1.15s ease-in-out infinite}.slot:has(.card.attackable){overflow:visible;z-index:3}.slot:has(.card.attackable)::before{content:"攻撃可";position:absolute;top:-9px;left:50%;transform:translateX(-50%);z-index:4;background:#edcf9f;color:#21170d;border:1px solid #fff0d3;border-radius:12px;padding:2px 6px;font-size:9px;font-weight:900;white-space:nowrap}
@@ -140,7 +138,7 @@ html[data-view-mode="pc"] .catalogGrid{grid-template-columns:repeat(4,minmax(0,1
 @keyframes attackReady{0%,100%{filter:brightness(1)}50%{filter:brightness(1.22)}}
 @keyframes targetReady{0%,100%{filter:brightness(1)}50%{filter:brightness(1.32)}}
 @keyframes playerStrike{0%{transform:translateY(0)}55%{transform:translateY(-42px) scale(1.05)}100%{transform:translateY(0)}}
-@keyframes enemyStrike{0%{transform:rotate(180deg) translateY(0)}55%{transform:rotate(180deg) translateY(-42px) scale(1.05)}100%{transform:rotate(180deg) translateY(0)}}
+@keyframes enemyStrike{0%,100%{transform:translateY(0)}55%{transform:translateY(42px) scale(1.05)}}
 @keyframes damagePop{0%{opacity:0;transform:translate(-50%,-25%) scale(.65)}22%{opacity:1;transform:translate(-50%,-55%) scale(1.25)}100%{opacity:0;transform:translate(-50%,-120%) scale(.9)}}
 @keyframes lifeShake{0%,100%{transform:translateX(0)}22%{transform:translateX(-7px)}45%{transform:translateX(6px)}67%{transform:translateX(-4px)}84%{transform:translateX(2px)}}
 @keyframes cardHit{0%,100%{transform:translateX(0);filter:brightness(1)}25%{transform:translateX(-5px);filter:brightness(1.8)}50%{transform:translateX(5px)}75%{transform:translateX(-2px)}}
@@ -353,7 +351,6 @@ body.seasonBattle{overflow-anchor:none}body.seasonBattle #gameScreen{overflow-an
 
 /* Dungeon terrain follows each live five-column board; no baked-in slot grid. */
 #gameScreen .boardWrap{position:relative;isolation:isolate}
-#gameScreen .boardWrap::before{content:"";position:absolute;inset:-12px -6px;z-index:-1;pointer-events:none;background:url("assets/battle/dungeon-floor.webp") center/cover no-repeat;image-rendering:pixelated;opacity:.88;-webkit-mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent);mask-image:linear-gradient(180deg,transparent,#000 18%,#000 82%,transparent)}
 #gameScreen .slot{background:linear-gradient(180deg,#10182222,#070c143d);border-color:#71809166;box-shadow:inset 0 0 14px #05081080}
 #gameScreen .slot.selectable{border-color:#b99a6e;box-shadow:inset 0 0 16px #05081060,0 0 12px #d1aa7140}
 #gameScreen .slot.selectedSlot{border-color:var(--gold2);background:linear-gradient(180deg,#39312899,#131619bb);box-shadow:0 0 0 2px #dfbd8d30,0 0 18px #dfbd8d55}
@@ -484,17 +481,18 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
 @media(min-width:760px){#gameScreen .hand{--hand-card-width:136px}html[data-view-mode="pc"] #gameScreen .hand{--hand-card-width:138px}html[data-view-mode="full"] #gameScreen .hand{--hand-card-width:clamp(150px,10vw,190px)}}
 @media(max-width:430px){.battleHudHeading .small{max-width:28%}.battleHudMeta{font-size:8px}.resourceTrack{width:min(175px,51vw)}#gameScreen .battleHud{padding:4px 6px}}
 </style>
-<link rel="stylesheet" href="parchment.css?v=15">
+<link rel="stylesheet" href="parchment.css?v=8">
 <link rel="stylesheet" href="season-result.css">
-<link rel="stylesheet" href="hand-draw.css">
+<link rel="stylesheet" href="hand-draw.css?v=2">
 <link rel="stylesheet" href="reserve-resource.css?v=2">
 <link rel="stylesheet" href="battle-interaction.css?v=1">
-<link rel="stylesheet" href="battle-hud.css?v=4">
+<link rel="stylesheet" href="battle-hud.css?v=5">
 <link rel="stylesheet" href="battle-menu.css?v=1">
 <link rel="stylesheet" href="network/lan.css?v=4">
 <link rel="preload" as="image" href="assets/home/crossfort-castle.webp">
 <link rel="stylesheet" href="app-shell.css?v=3">
-<link rel="stylesheet" href="viewport.css?v=2">
+<link rel="stylesheet" href="viewport.css?v=3">
+<link rel="stylesheet" href="battle-landscape.css?v=1">
 </head>
 <body>
 
@@ -773,43 +771,84 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
   </div>
 </section>
 
-<section id="gameScreen">
-  <div class="eventBattleBadge" id="eventBattleBadge">SEASON 1</div>
-  <div class="topbar battleHud" id="topBattleHud">
+<section id="gameScreen" aria-label="対戦">
+  <header class="battleHeader">
+    <div class="battleIdentity"><strong>CROSSFORT</strong><span class="battleHudMeta">相手手札 <b id="enemyHandCount">5</b></span></div>
+    <div class="battleTurn"><span id="turnLabel">TURN 1</span><span class="eventBattleBadge" id="eventBattleBadge"></span></div>
+    <div class="battleHeaderActions">
+      <button class="battleToolBtn" type="button" onclick="openBattleHistory()" aria-label="バトルログを見る" title="バトルログ">≡</button>
     <button class="battleMenuToggle" id="battleMenuToggle" type="button" onclick="toggleBattleMenu()" aria-label="戦闘メニューを開く" aria-expanded="false" aria-controls="battleMenu" title="戦闘メニュー"><span aria-hidden="true">☰</span></button>
     <div class="battleMenu" id="battleMenu" hidden><button type="button" onclick="returnToLobby()">ロビーに戻る</button></div>
-    <div class="battleHudHeading"><span class="small" id="enemyName">CPU</span><span class="turn" id="turnLabel">TURN 1</span><span class="battleHudMeta">手札 <span id="enemyHandCount">5</span></span></div>
-    <div class="battleHudStats"><div class="battleDeckCounts"><span class="hudCount" title="相手の山札" role="group" aria-label="相手の山札枚数"><img src="assets/ui/battle/hud/hud_deck.png" alt=""><span id="enemyDeckCount">25</span></span><span class="hudCount" title="相手の墓地" role="group" aria-label="相手の墓地枚数"><img src="assets/ui/battle/hud/hud_grave.png" alt=""><span id="enemyGraveCount">0</span></span></div><span class="life enemy"><img src="assets/ui/battle/hud/hud_life_crest.png" alt=""><span id="enemyLife" title="LIFE">20</span></span><div class="resourceHud"><div class="resourceTrack" id="enemyResourceTrack"><div class="resourceSlots" id="enemyResourceSlots"></div></div><button class="reserveResource" id="enemyReserveResource" type="button" hidden aria-label="予備資源"><span class="reserveAmount">+1</span><span class="reserveStatus"></span></button><b id="enemyMana">1/1</b></div></div>
+    </div>
+  </header>
+
+  <aside class="battleStatus">
+    <section class="battleHud" id="topBattleHud" aria-label="相手のステータス">
+      <div class="battleHudHeading"><span class="hudSide">相手</span><strong id="enemyName">CPU</strong></div>
+      <div class="life enemy">
+        <img src="assets/ui/battle/hud/hud_life_crest.png" alt="">
+        <span id="enemyLife" title="LIFE">20</span>
+      </div>
+      <div class="resourceHud">
+        <b id="enemyMana">1/1</b>
+        <div class="resourceTrack" id="enemyResourceTrack"><div class="resourceSlots" id="enemyResourceSlots"></div></div>
+        <button class="reserveResource" id="enemyReserveResource" type="button" hidden aria-label="予備資源"><span class="reserveAmount">+1</span><span class="reserveStatus"></span></button>
+      </div>
+      <div class="battleDeckCounts">
+        <span class="hudCount" title="相手の山札" role="group" aria-label="相手の山札枚数"><img src="assets/ui/battle/hud/hud_deck.png" alt=""><span id="enemyDeckCount">25</span></span>
+        <span class="hudCount" title="相手の墓地" role="group" aria-label="相手の墓地枚数"><img src="assets/ui/battle/hud/hud_grave.png" alt=""><span id="enemyGraveCount">0</span></span>
+      </div>
+    </section>
+    <section class="battleHud" id="bottomBattleHud" aria-label="自分のステータス">
+      <div class="battleHudHeading"><span class="hudSide">自分</span><strong id="playerName">PLAYER 1</strong><button class="battleReturn" id="backBattleBtn" onclick="returnToDecks()" hidden>デッキ選択</button></div>
+      <div class="life player">
+        <img src="assets/ui/battle/hud/hud_life_crest.png" alt="">
+        <span id="playerLife" title="LIFE">20</span>
+      </div>
+      <div class="resourceHud">
+        <b id="mana">1/1</b>
+        <div class="resourceTrack" id="playerResourceTrack"><div class="resourceSlots" id="playerResourceSlots"></div></div>
+        <button class="reserveResource" id="playerReserveResource" type="button" hidden aria-label="予備資源"><span class="reserveAmount">+1</span><span class="reserveStatus"></span></button>
+      </div>
+      <div class="battleDeckCounts">
+        <span class="hudCount" title="自分の山札" role="group" aria-label="自分の山札枚数"><img src="assets/ui/battle/hud/hud_deck.png" alt=""><span id="playerDeckCount">25</span></span>
+        <button class="hudCount graveAction" type="button" onclick="openGravePanel()" aria-label="墓地を見る" title="墓地"><span role="group" aria-label="自分の墓地枚数"><img src="assets/ui/battle/hud/hud_grave.png" alt=""><span id="graveCount">0</span></span></button>
+      </div>
+    </section>
+  </aside>
+
+  <div class="battleField">
+    <div class="boardWrap defenseWrap"><div class="board defenseBoard" id="enemyDefense" aria-label="相手の防衛線"></div></div>
+    <div class="boardWrap landmarkWrap"><div class="board landmarkBoard" id="enemyLandmarks" aria-label="相手のランドマーク"></div></div>
+    <div class="boardWrap"><div class="board" id="enemyBoard" aria-label="相手のユニット"></div></div>
+    <div class="battleInfoRow">
+      <div class="log" id="battleLog" aria-label="最新のバトルログ">ゲーム開始</div>
+      <div class="targetPrompt" id="targetPrompt" role="status" aria-live="polite">対象のカードをタップしてください</div>
+    </div>
+    <div class="boardWrap"><div class="board" id="playerBoard" aria-label="手前のユニット"></div></div>
+    <div class="boardWrap landmarkWrap"><div class="board landmarkBoard" id="playerLandmarks" aria-label="手前のランドマーク"></div></div>
+    <div class="boardWrap defenseWrap"><div class="board defenseBoard" id="playerDefense" aria-label="手前の防衛線"></div></div>
   </div>
 
-  <div class="boardWrap defenseWrap"><div class="board defenseBoard" id="enemyDefense" aria-label="相手の防衛線"></div></div>
-  <div class="boardWrap landmarkWrap"><div class="board landmarkBoard" id="enemyLandmarks"></div></div>
-  <div class="boardWrap"><div class="board" id="enemyBoard"></div></div>
-  <div class="battleInfoRow" role="group" aria-label="対戦情報">
-    <button class="battleToolBtn" onclick="openBattleHistory()" aria-label="バトルログを見る" title="バトルログ">≡</button>
-    <div class="log" id="battleLog">ゲーム開始</div>
-  </div>
-  <div class="boardWrap"><div class="board" id="playerBoard"></div></div>
-  <div class="boardWrap landmarkWrap"><div class="board landmarkBoard" id="playerLandmarks"></div></div>
-  <div class="boardWrap defenseWrap"><div class="board defenseBoard" id="playerDefense" aria-label="自分の防衛線"></div></div>
-  <div class="battleHud battleHudPlayer" id="bottomBattleHud">
-    <div class="battleHudHeading"><span class="small" id="playerName">PLAYER 1</span><button class="battleReturn" id="backBattleBtn" onclick="returnToDecks()" hidden>デッキ選択</button></div>
-    <div class="battleHudStats"><div class="battleDeckCounts"><span class="hudCount" title="自分の山札" role="group" aria-label="自分の山札枚数"><img src="assets/ui/battle/hud/hud_deck.png" alt=""><span id="playerDeckCount">25</span></span><span class="hudCount" title="自分の墓地" role="group" aria-label="自分の墓地枚数"><img src="assets/ui/battle/hud/hud_grave.png" alt=""><span id="graveCount">0</span></span></div><span class="life player"><img src="assets/ui/battle/hud/hud_life_crest.png" alt=""><span id="playerLife" title="LIFE">20</span></span><div class="resourceHud"><div class="resourceTrack" id="playerResourceTrack"><div class="resourceSlots" id="playerResourceSlots"></div></div><button class="reserveResource" id="playerReserveResource" type="button" hidden aria-label="予備資源"><span class="reserveAmount">+1</span><span class="reserveStatus"></span></button><b id="mana">1/1</b></div></div>
-  </div>
+  <div class="hand" id="playerHand" aria-label="手札"></div>
   <div class="controls" id="controls" style="display:none">
     <div class="controlInner">
-      <button class="battleToolBtn graveAction" onclick="openGravePanel()" aria-label="墓地を見る" title="墓地">🪦<span class="battleToolCount" id="graveToolCount">0</span></button>
       <button class="ctrl primary" id="playBtn" onclick="playSelectedCard()">配置</button>
       <button class="ctrl" id="specialBtn" onclick="playSpecialCard()">特殊</button>
       <button class="ctrl danger" id="endBtn" onclick="endTurn()">ターン終了</button>
     </div>
   </div>
-  <div class="hand" id="playerHand"></div>
 </section>
 
-<div class="targetPrompt" id="targetPrompt" role="status" aria-live="polite">対象のカードをタップしてください</div>
+<div id="battleRotation" class="battleRotation" role="dialog" aria-modal="true" aria-labelledby="battleRotationTitle" tabindex="-1" hidden>
+  <div class="battleRotationPanel">
+    <span class="battleRotationIcon" aria-hidden="true"></span>
+    <h2 id="battleRotationTitle">端末を横向きにしてください</h2>
+    <button id="cancelBattleRotation" type="button" hidden>戻る</button>
+  </div>
+</div>
 
-<div class="detailOverlay" id="detailOverlay" aria-hidden="true" onclick="hideCardDetail()">
+<div class="detailOverlay" id="detailOverlay" role="dialog" aria-modal="true" aria-labelledby="detailTitle" aria-hidden="true" onclick="hideCardDetail()">
   <div class="detailCard" id="detailCard" onclick="event.stopPropagation()"></div>
 </div>
 
@@ -852,7 +891,7 @@ html[data-view-mode="full"] .landmarkSlot{height:clamp(30px,3.6vw,49px)}
 <div class="modal" id="settingsModal" onclick="closeSettings(event)">
   <div class="pickerBox infoBox" onclick="event.stopPropagation()">
     <h2>画面サイズ設定</h2>
-    <p class="infoSub">端末に合わせるか、スマホ・PC・フルサイズの表示幅を選択できます。</p>
+    <p class="infoSub">メニューの表示幅を端末に合わせるか、スマホ・PC・フルサイズから選べます。対戦画面は横向きで表示します。</p>
     <div class="settingChoices">
       <button class="settingChoice" data-view-choice="auto" onclick="setViewMode('auto')">自動<br><small>画面幅に合わせて最適化</small></button>
       <button class="settingChoice" data-view-choice="mobile" onclick="setViewMode('mobile')">スマホ版<br><small>最大430pxの縦長レイアウト</small></button>
@@ -1836,6 +1875,10 @@ function buildSavedDeck(deck){
   return shuffle(cards);
 }
 function startGame(color,opponentColor,mode,playerDeckId,enemyDeckId,firstChoice,gameOptions){
+  // LAN authority and incoming snapshots may start independently of local orientation.
+  if(mode!=='lan' && window.CFViewport && window.CFViewport.deferBattleStart(function(){
+    startGame(color,opponentColor,mode,playerDeckId,enemyDeckId,firstChoice,gameOptions);
+  }))return;
   try{
     gameOptions=gameOptions||{};
     $('startError').textContent='';$('startError').style.display='none';
@@ -2038,9 +2081,15 @@ function keywordBadges(card,side){
     ['pierce','貫通','<path d="M3 21 21 3m-8 0h8v8M4 7h8v13H4Z"/>'],
     ['haste','猛襲','<path d="m14 2-10 12h7l-1 8L21 9h-8Z"/>'],
     ['unblockable','防衛されない','<path d="M3 19C4 7 12 5 21 3c-1 5-3 8-7 9l4 1-5 3H8l3 2-8 3M3 21 15 9"/>'],
-    ['cannotAttack','攻撃不可','<circle cx="12" cy="12" r="10"/><path d="m5 5 14 14M8 16l8-8m-2 0h2v2"/>']
+    ['cannotAttack','攻撃不可','<circle cx="12" cy="12" r="10"/><path d="m5 5 14 14M8 16l8-8m-2 0h2v2"/>'],
+    ['cannotDefend','防衛不可','<path d="M12 2 21 6v6c0 5-9 10-9 10S3 17 3 12V6Z"/><path d="m5 5 14 14"/>']
   ],html='';
   for(var i=0;i<definitions.length;i++) if(hasKeyword(card,definitions[i][0],side)) html+='<span class="keywordIcon '+definitions[i][0]+'" role="img" title="'+definitions[i][1]+'" aria-label="'+definitions[i][1]+'"><svg viewBox="0 0 24 24" aria-hidden="true">'+definitions[i][2]+'</svg></span>';
+  var printed=[['探査','探'],['発見','発'],['信仰','信'],['魂響','魂'],['報復','報'],['潜水','潜']];
+  for(var j=0;j<printed.length;j++){
+    var keyword=printed[j],match=(card.text||'').match(new RegExp('(?:^|[■\\s])('+keyword[0]+'(?:[：:]\\s*\\d+)?)'));
+    if(match)html+='<span class="keywordIcon printed" role="img" title="'+escapeHtml(match[1])+'" aria-label="'+escapeHtml(match[1])+'">'+keyword[1]+'</span>';
+  }
   return html?'<div class="keywordRow">'+html+'</div>':'';
 }
 function formatCardText(text){
@@ -2120,15 +2169,29 @@ function showCardDetail(card){
   var rules=rulesFor(card), badges=[];
   if(rules.revenge) badges.push('報復：'+rules.revenge);
   if(rules.dive!=null) badges.push('潜水：'+rules.dive);
+  $('detailCard').setAttribute('data-card-id',card.id||'');
   $('detailCard').className='detailCard '+(COLOR_CLASS[card.color]||'')+(card.legendary?' legendary':'');
-  $('detailCard').innerHTML='<div class="detailCost">'+Math.max(0,card.cost-(card.handCostReduction||0))+'</div><div class="detailName">'+escapeHtml(card.name)+'</div><div class="detailType">'+escapeHtml(cardFaceMeta(card))+(badges.length?' ／ '+formatCardText(badges.join(' ／ ')):'')+'</div><div class="detailText">'+formatCardText(cardEffectText(card)||'効果なし')+'</div>'+cardKeywordGuide(card,badges)+'<div class="detailPower'+(card.type!=='ユニット'?' spellMark':'')+'" aria-label="'+(card.type==='ユニット'?'パワー '+card.power:card.type)+'">'+(card.type==='ユニット'?card.power:'✦')+'</div>';
-  $('detailOverlay').classList.add('show'); $('detailOverlay').setAttribute('aria-hidden','false');
+  var overlay=$('detailOverlay');
+  if(!overlay.classList.contains('show'))overlay._previousFocus=document.activeElement;
+  $('detailCard').innerHTML='<div class="detailFace"><div class="detailCost">'+Math.max(0,card.cost-(card.handCostReduction||0))+'</div><div class="detailArt" aria-hidden="true"></div><h2 class="detailName" id="detailTitle">'+escapeHtml(card.name)+'</h2><div class="detailType">'+escapeHtml(cardFaceMeta(card))+(badges.length?' ／ '+formatCardText(badges.join(' ／ ')):'')+'</div><div class="detailPower'+(card.type!=='ユニット'?' spellMark':'')+'" aria-label="'+(card.type==='ユニット'?'パワー '+card.power:card.type)+'">'+(card.type==='ユニット'?card.power:'✦')+'</div></div>'
+    +'<div class="detailDescription" tabindex="0"><div class="detailText">'+formatCardText(cardEffectText(card)||'効果なし')+'</div>'+cardKeywordGuide(card,badges)+'</div>'
+    +'<button class="detailClose" type="button" onclick="hideCardDetail()" aria-label="カード詳細を閉じる">×</button>';
+  overlay.classList.add('show');overlay.setAttribute('aria-hidden','false');
+  var close=overlay.querySelector('.detailClose');if(close)close.focus({preventScroll:true});
 }
-function hideCardDetail(){$('detailOverlay').classList.remove('show');$('detailOverlay').setAttribute('aria-hidden','true');}
+function hideCardDetail(){
+  var overlay=$('detailOverlay');
+  overlay.classList.remove('show');overlay.setAttribute('aria-hidden','true');
+  var previous=overlay._previousFocus;overlay._previousFocus=null;
+  if(previous&&previous.isConnected&&!previous.closest('[inert]'))previous.focus({preventScroll:true});
+}
+window.addEventListener('keydown',function(event){
+  if(event.key==='Escape'&&$('detailOverlay').classList.contains('show')&&!$('detailOverlay').inert)hideCardDetail();
+});
 // Transient pointer/animation state is deliberately kept out of battle checkpoints.
 var handDrag=null,dragPlacementOrigin=null;
 function canDragHandCard(card,side){
-  return !!(state&&card&&(card.type==='ユニット'||card.type==='ランドマーク')&&
+  return !!((!window.CFViewport||window.CFViewport.isLandscape())&&state&&card&&(card.type==='ユニット'||card.type==='ランドマーク')&&
     side===activeSide()&&(state.matchMode!=='lan'||(side==='player'&&reserveInputAllowed(side)))&&
     isHumanSide(side)&&!state.animating&&!state.gameOver&&!state.targetRequest&&!state.choiceRequest&&
     !handDrawBusy()&&handFor(side).indexOf(card)>=0&&effectiveCost(card,side)<=manaFor(side)&&canPlaceCard(side,card));
@@ -2204,17 +2267,18 @@ function finishHandDrag(e){
 }
 window.addEventListener('blur',function(){cancelHandDrag();});
 if(typeof document.addEventListener==='function')document.addEventListener('visibilitychange',function(){if(document.hidden)cancelHandDrag();});
-window.addEventListener('resize',function(){cancelHandDrag();});
+window.addEventListener('resize',function(){cancelHandDrag(true);});
 window.addEventListener('scroll',function(){cancelHandDrag();},true);
-function attachCardHold(el,card,onTap,stayOpen){
+function attachCardHold(el,card,onTap){
   var timer=null,opened=false,suppress=false,startX=0,startY=0,pointer=null,moved=false;
   function cancelHold(){if(timer){clearTimeout(timer);timer=null;}}
+  function inputVisible(){return (!window.CFViewport||window.CFViewport.isLandscape())&&(!el.closest||!el.closest('[inert]'));}
   el.onpointerdown=function(e){
     if(el._handIndex!=null&&state)card=handFor(state.matchMode==='local'?activeSide():'player')[el._handIndex]||card;
-    if((e.button!=null&&e.button!==0)||e.isPrimary===false||pointer!==null)return;
+    if((e.button!=null&&e.button!==0)||e.isPrimary===false||pointer!==null||!inputVisible())return;
     cancelHold();opened=false;suppress=false;moved=false;pointer=e.pointerId;startX=e.clientX;startY=e.clientY;
     if(el.setPointerCapture)el.setPointerCapture(e.pointerId);
-    timer=setTimeout(function(){timer=null;opened=true;suppress=true;showCardDetail(card);},420);
+    timer=setTimeout(function(){timer=null;if(!inputVisible())return;opened=true;suppress=true;showCardDetail(card);},420);
   };
   el.onpointermove=function(e){
     if(e.pointerId!==pointer)return;
@@ -2223,15 +2287,20 @@ function attachCardHold(el,card,onTap,stayOpen){
       if(!opened&&el._handIndex!=null&&beginHandDrag(el,card,e,{x:startX,y:startY}))e.preventDefault();}
   };
   el.onpointerup=function(e){
-    if(e.pointerId!==pointer)return;cancelHold();
-    if(handDrag&&handDrag.source===el){suppress=true;e.preventDefault();finishHandDrag(e);}
-    if(opened&&!stayOpen)hideCardDetail();pointer=null;
+    if(e.pointerId!==pointer)return;
+    cancelHold();pointer=null;
+    if(handDrag&&handDrag.source===el){suppress=true;e.preventDefault();finishHandDrag(e);return;}
+    // Some touch browsers suppress the compatibility click after a rotation.
+    // Commit a stationary touch here and consume any following click.
+    if(e.pointerType==='touch'&&onTap&&!opened&&!moved&&inputVisible()){
+      suppress=true;e.preventDefault();onTap(e);
+    }
   };
   el.onpointercancel=el.onlostpointercapture=function(e){
     if(pointer!==e.pointerId)return;cancelHold();suppress=true;pointer=null;
-    if(handDrag&&handDrag.source===el)cancelHandDrag();if(opened&&!stayOpen)hideCardDetail();
+    if(handDrag&&handDrag.source===el)cancelHandDrag();
   };
-  el.onclick=function(e){if(suppress){suppress=false;e.preventDefault();e.stopPropagation();return;}if(onTap)onTap(e);};
+  el.onclick=function(e){if(suppress&&e.detail){suppress=false;e.preventDefault();e.stopPropagation();return;}if(onTap&&inputVisible())onTap(e);};
   el.oncontextmenu=function(e){e.preventDefault();};
 }
 function selectedSpecial(){
@@ -2267,7 +2336,6 @@ function render(){
   $('enemyGraveCount').textContent=graveFor(topSide).length;
   $('playerDeckCount').textContent=deckFor(bottomSide).length;
   $('graveCount').textContent=graveFor(bottomSide).length;
-  $('graveToolCount').textContent=graveFor(bottomSide).length;
   $('backBattleBtn').textContent=state.eventMode?'イベント':'デッキ選択';
   var selected=state.selectedCard>=0?handFor(side)[state.selectedCard]:null;
   var special=selectedSpecial(), controls=$('controls').querySelector('.controlInner');
@@ -2366,7 +2434,11 @@ function renderBattleHud(topSide,bottomSide){
   $('mana').textContent=manaFor(bottomSide)+'/'+maxManaFor(bottomSide);
   $('enemyName').textContent=topSide==='player'?(playerProfile.name||'PLAYER 1'):(state.matchMode==='local'?'PLAYER 2':(state.enemyLabel||'CPU'));
   $('playerName').textContent=bottomSide==='player'?(playerProfile.name||'PLAYER 1'):'PLAYER 2';
-  $('turnLabel').textContent='TURN '+state.turn+' / '+sideLabel(activeSide());
+  var activePanel=activeSide()===bottomSide?'bottomBattleHud':'topBattleHud';
+  $('topBattleHud').classList.toggle('isActiveSide',activePanel==='topBattleHud');
+  $('bottomBattleHud').classList.toggle('isActiveSide',activePanel==='bottomBattleHud');
+  $('turnLabel').textContent='TURN '+state.turn+' / '+$(activePanel==='bottomBattleHud'?'playerName':'enemyName').textContent;
+  $('turnLabel').title=$('turnLabel').textContent;
   renderResourceSlots(topSide,'enemyResourceSlots','enemyResourceTrack');
   renderResourceSlots(bottomSide,'playerResourceSlots','playerResourceTrack');
   renderReserveResource(topSide,'enemyReserveResource');renderReserveResource(bottomSide,'playerReserveResource');
@@ -2409,10 +2481,19 @@ function renderBoard(side,rootId,asOpponent){
       if(u){
         var card=document.createElement('div');
         var attackable=(side===acting && humanTurn && u.canAttack && u.type!=='ランドマーク' && !hasKeyword(u,'cannotAttack',side) && !state.animating);
-        card.className='card '+(COLOR_CLASS[u.color]||'')+(u.legendary?' legendary':'')+(attackable?' attackable':'');
-        card.innerHTML='<div class="boardCost">'+u.cost+'</div><div class="cardType">'+escapeHtml((u.legendary?'伝説 ／ ':'')+(u.species||u.color||''))+'</div><div class="cardName">'+escapeHtml(u.name)+'</div>'
-          +'<div class="effect">'+formatCardText(u.text)+'</div>'
-          +keywordBadges(u,side)+'<div class="power">'+u.power+'</div>';
+        card.className='card boardUnit '+(COLOR_CLASS[u.color]||'')+(u.legendary?' legendary':'')+(attackable?' attackable':'');
+        var acted=(u.attacksUsedThisTurn||0)>0&&!u.canAttack;
+        var originalPower=u.basePower==null?u.power:u.basePower;
+        var powerDelta=u.power-originalPower;
+        var actionMark=attackable?'攻撃可能':acted?'行動済み':'';
+        var powerState=powerDelta>0?'強化 +'+powerDelta:powerDelta<0?'弱体化 '+powerDelta:'';
+        card.title=u.name;
+        card.setAttribute('data-card-id',u.id||'');
+        card.setAttribute('aria-label',[u.name,'コスト '+u.cost,'パワー '+u.power,actionMark,powerState].filter(Boolean).join('、'));
+        card.innerHTML='<div class="unitArt" aria-hidden="true"></div><div class="boardCost">'+u.cost+'</div>'
+          +'<div class="unitSignals">'+keywordBadges(u,side)+(actionMark?'<span class="unitAction" title="'+actionMark+'" aria-label="'+actionMark+'">'+(attackable?'攻':'済')+'</span>':'')+'</div>'
+          +'<div class="cardName">'+escapeHtml(u.name)+'</div>'
+          +'<div class="power'+(powerDelta>0?' boosted':powerDelta<0?' weakened':'')+'" title="'+(powerState||'パワー')+'">'+u.power+'</div>';
         if(targetable) attachCardHold(card,u,function(e){e.stopPropagation();resolveTarget(side,index);});
         else attachCardHold(card,u,side===acting && humanTurn?function(){attack(side,index);}:null);
         slot.appendChild(card);
@@ -2429,10 +2510,10 @@ function renderLandmarks(side,rootId){
     var selectable=side===acting&&isHumanSide(acting)&&!state.animating&&!state.gameOver&&activeCard&&activeCard.type==='ランドマーク'&&!card;
     var selected=selectable&&state.selectedSlot===index;
     var slot=document.createElement('div');slot.className='landmarkSlot'+(card?' occupied fortified '+(COLOR_CLASS[card.color]||''):'')+(targetable?' targetable':'')+(selectable?' selectable':'')+(selected?' selectedSlot':'');
-    if(card){slot.textContent=card.name;slot.title=card.name+'：'+cardEffectText(card);
+    if(card){slot.setAttribute('data-card-id',card.id||'');slot.innerHTML='<span class="landmarkName">'+escapeHtml(card.name)+'</span>';slot.title=card.name+'：'+cardEffectText(card);
       if(rulesFor(card).deploymentCounter){slot.classList.add('hasCounter');var badge=document.createElement('span');badge.className='landmarkCounter';badge.textContent=(card.deploymentCount||0)+'/'+rulesFor(card).deploymentCounter;badge.setAttribute('aria-label','カウント '+badge.textContent);slot.appendChild(badge);}
       attachCardHold(slot,card,targetable?function(){resolveTarget(side,index);}:function(){showCardDetail(card);});}
-    else{slot.textContent=String(index+1);if(targetable)slot.onclick=function(){resolveTarget(side,index);};else if(selectable)slot.onclick=function(){selectLandmarkSlot(index);};}
+    else{slot.setAttribute('aria-label','レーン '+(index+1)+'の空きランドマーク枠');if(targetable)slot.onclick=function(){resolveTarget(side,index);};else if(selectable)slot.onclick=function(){selectLandmarkSlot(index);};}
     root.appendChild(slot);
   })(i);
 }
@@ -2496,33 +2577,35 @@ function renderHand(){
   handView.pending.forEach(function(entry,card){if(!hand.includes(card)){clearTimeout(entry.timer);handView.pending.delete(card);}});
   handView.nodes.forEach(function(node,card){if(!hand.includes(card)){var entry=handView.animations.get(node);if(entry){entry.animation.onfinish=entry.animation.oncancel=null;entry.animation.cancel();handView.animations.delete(node);}node.remove();handView.nodes.delete(card);}});
   var displayIndex=0;
-  var cardWidth=112;
-  if(count&&typeof getComputedStyle==='function'){
-    var probe=document.createElement('div');probe.className='handCard';root.appendChild(probe);
-    cardWidth=probe.getBoundingClientRect().width||112;probe.remove();
-  }
+  root.style.setProperty('--visible-hand-count',Math.max(1,count));
   for(var i=0;i<hand.length;i++){
     (function(index){
       var c=hand[index],pending=handView.pending.get(c);if(pending&&!pending.started)return;
       var d=handView.nodes.get(c),fresh=!d,oldRect=d?d.getBoundingClientRect():null,oldLeft=d?d.style.left:'';
       if(!d){d=document.createElement('div');handView.nodes.set(c,d);}
       d._handIndex=index;
-      d.style.touchAction=c.type==='スペル'?'pan-y':'none';
+      d.style.touchAction='none';
       var shownCost=effectiveCost(c,side);
       var disabled=lowestPlayableCost(c,side)>manaFor(side) || !humanTurn;
-      var spread=count<=1?.5:displayIndex/(count-1);
       d.className='handCard '+(COLOR_CLASS[c.color]||'')+(c.legendary?' legendary':'')+(state.selectedCard===index?' selected':'')+(disabled?' disabled':' playable')+(!disabled&&isReserveArmed(side)&&lowestPlayableCost(c,side)>normalManaFor(side)?' reservePlayable':'');
-      d.style.left='calc('+(spread*100)+'% + '+((.5-spread)*cardWidth)+'px)';
+      d.style.left='calc(50% + '+(displayIndex-(count-1)/2)+' * (var(--hand-card-width) + var(--hand-card-gap)))';
       d.style.setProperty('--hand-shift','-50%');
       d.style.zIndex=handView.animations.has(d)&&handView.animations.get(d).incoming?'40':String(index+1);
       d.setAttribute('role','button'); d.setAttribute('tabindex','0');
+      d.title=c.name;
+      d.setAttribute('data-card-id',c.id||'');
+      d.setAttribute('aria-keyshortcuts','I');
       d.setAttribute('aria-pressed',state.selectedCard===index?'true':'false');
       d.setAttribute('aria-label',c.name+' コスト'+shownCost+(c.type==='スペル'?' スペル':c.type==='ランドマーク'?' ランドマーク':' パワー'+c.power));
-      d.innerHTML='<div class="cost">'+shownCost+'</div><div class="handName">'+escapeHtml(c.name)+'</div><div class="handMeta">'+escapeHtml(cardFaceMeta(c))+'</div>'
-        +'<div class="handText">'+formatCardText(cardEffectText(c))+'</div>'
+      var face='<div class="cost">'+shownCost+'</div><div class="handName">'+escapeHtml(c.name)+'</div><div class="handMeta">'+escapeHtml(c.type)+'</div>'
+        +'<div class="handArt" aria-hidden="true"></div>'
         +'<div class="handPower'+(c.type!=='ユニット'?' spellMark':'')+'" aria-label="'+(c.type==='ユニット'?'パワー '+c.power:c.type)+'">'+(c.type==='ユニット'?c.power:'✦')+'</div>';
+      if(d._handFace!==face){d.innerHTML=face;d._handFace=face;}
       if(fresh)attachCardHold(d,c,function(){if(!handDrawBusy())selectCard(d._handIndex);});
-      d.onkeydown=function(e){ if(e.key==='Enter' || e.key===' '){e.preventDefault();if(!handDrawBusy())selectCard(d._handIndex);} };
+      d.onkeydown=function(e){
+        if(e.key==='Enter'||e.key===' '){e.preventDefault();if(!handDrawBusy())selectCard(d._handIndex);}
+        if(e.key==='i'||e.key==='I'){e.preventDefault();showCardDetail(c);}
+      };
       if(fresh)root.appendChild(d);
       if(pending&&pending.started){handView.pending.delete(c);var target=d.getBoundingClientRect();animateHandPosition(d,root.getBoundingClientRect().right+12-target.left,HAND_DRAW_TIMING.slide,true);}
       else if(oldRect&&oldLeft!==d.style.left&&handDrawBusy()){var active=handView.animations.get(d);if(active){active.animation.onfinish=active.animation.oncancel=null;active.animation.cancel();}var target=d.getBoundingClientRect();animateHandPosition(d,oldRect.left-target.left,HAND_DRAW_TIMING.reflow,false);}
@@ -2531,7 +2614,7 @@ function renderHand(){
   }
   syncHandDrawInput();
 }
-window.addEventListener('resize',function(){syncCompactBattleMode();if(state&&$('gameScreen').style.display!=='none')renderHand();});
+window.addEventListener('resize',syncCompactBattleMode);
 function selectCard(i){
   var side=activeSide(),hand=handFor(side);
   if(!isHumanSide(side) || state.gameOver || state.animating || handDrawBusy()) return;
@@ -3335,10 +3418,6 @@ function placementTarget(side,lane,card){
     bottom=style?(parseFloat(style.paddingBottom)||0)+(parseFloat(style.borderBottomWidth)||0):5;
   }
   var width=Math.max(1,rect.width-left-right),height=Math.max(1,rect.height-top-bottom);
-  if(card.type==='ユニット'&&document.documentElement.getAttribute('data-fluid-layout')==='true'){
-    var fittedWidth=Math.min(width,height*5/7),fittedHeight=Math.min(height,width*7/5);
-    return {left:rect.left+left+(width-fittedWidth)/2,top:rect.top+top+(height-fittedHeight)/2,width:fittedWidth,height:fittedHeight};
-  }
   return {left:rect.left+left,top:rect.top+top,width:width,height:height};
 }
 async function animateHandPlacement(side,lane,card,origin){
@@ -4598,7 +4677,7 @@ window.addEventListener('unhandledrejection',function(event){
 renderHomeProfile();renderSeason1Banner();
 </script>
 <script src="network/config.js?v=2"></script>
-<script src="network/version.js?v=12"></script>
+<script src="network/version.js?v=13"></script>
 <script src="network/core.js?v=5"></script>
 <script src="network/engine.js?v=6"></script>
 <script src="network/session.js?v=2"></script>
@@ -4606,7 +4685,7 @@ renderHomeProfile();renderSeason1Banner();
 <script src="network/transport.js?v=2"></script>
 <script src="network/lan.js?v=8"></script>
 <script src="assets/ui/app-shell.js?v=2"></script>
-<script src="assets/ui/viewport.js?v=1"></script>
+<script src="assets/ui/viewport.js?v=2"></script>
 </body>
 </html>
 

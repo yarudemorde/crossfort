@@ -49,8 +49,9 @@ check(!badgeSource.includes('<img')&&!badgeSource.includes('assets/icons/keyword
 check(!/battlefieldKeywordEffects|animateKeywordEffect|keywordAura|keywordMoment|keywordFx/.test(html+css),'keyword effects remain disabled');
 check(/\.keywordIcon\{[^}]*border:1px solid #ead5b5[^}]*border-radius:5px[^}]*box-shadow:0 2px 6px #0009/.test(html),'original icon frame, radius, and shadow are restored');
 check(/\.keywordIcon\.guard\{background:#36536c\}/.test(html)&&/\.keywordIcon\.lethal\{background:#6b2830\}/.test(html)&&/\.keywordIcon\.pierce\{background:#674f24\}/.test(html)&&/\.keywordIcon\.haste\{background:#793e24\}/.test(html),'original keyword colors are restored');
+const landscape=fs.readFileSync(path.join(dir,'battle-landscape.css'),'utf8');
 check(/\.keywordIcon svg\{width:14px;height:14px[^}]*stroke-width:1\.8/.test(css),'original SVG size and line width are restored');
-check(/#gameScreen \.card \.keywordIcon\{width:15px;height:15px;flex-basis:15px\}/.test(css),'mobile battlefield icons retain the current compact 15px fit');
+check(/--signal-size: max\(11px, calc\(17 \* var\(--battle-unit\)\)\)/.test(landscape)&&landscape.includes('flex-wrap: wrap'),'keyword icons scale and wrap in the landscape slots');
 const boardSource=html.slice(html.indexOf('function renderBoard'),html.indexOf('function renderLandmarks'));
 const handSource=html.slice(html.indexOf('function renderHand'),html.indexOf("window.addEventListener('resize'"));
 const catalogSource=html.slice(html.indexOf('function renderCatalog'),html.indexOf('function showComingSoon'));

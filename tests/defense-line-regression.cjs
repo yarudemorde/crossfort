@@ -70,7 +70,7 @@ run('render=function(){};renderPicker=function(){};wait=async function(){};anima
   ctx.startGame('緑','赤','cpu','','','player');await Promise.resolve();check(Array.from(ctx.state.playerDefense).every(x=>x===0)&&Array.from(ctx.state.enemyDefense).every(x=>x===0),'new match resets both walls');
   ctx.state.enemyDefense[4]=2;ctx.state.playerDefense[2]=1;ctx.startGame('緑','赤','cpu','','','player',{eventMode:true,eventStage:1});await Promise.resolve();check(Array.from(ctx.state.playerDefense).every(x=>x===0)&&Array.from(ctx.state.enemyDefense).every(x=>x===0),'event battle and rematch reset walls');
   ctx.state.playerDefense[3]=2;ctx.startGame('緑','赤','local','','','player');await Promise.resolve();check(Array.from(ctx.state.playerDefense).every(x=>x===0)&&Array.from(ctx.state.enemyDefense).every(x=>x===0),'local match also resets all lanes');
-  const order=['enemyDefense','enemyLandmarks','enemyBoard','battleLog','playerBoard','playerLandmarks','playerDefense','playerLife','playerHand'].map(x=>html.indexOf('id="'+x+'"'));
+  const order=['enemyDefense','enemyLandmarks','enemyBoard','battleLog','playerBoard','playerLandmarks','playerDefense','playerHand'].map(x=>html.indexOf('id="'+x+'"'));
   check(order.every((position,i)=>position>=0&&(!i||position>order[i-1])),'battle DOM keeps requested top-to-bottom order');
   check(['resource_bar_10slots.png','resource_coin_gold.png','resource_empty_slot.png','life_heart.png','defense_wall_intact.png','defense_wall_cracked.png','defense_wall_breached.png'].every(name=>fs.existsSync(path.join(dir,'assets/ui/battle',name))),'all seven supplied images are integrated');
   console.log(`${checks} defense-line regression assertions passed`);
